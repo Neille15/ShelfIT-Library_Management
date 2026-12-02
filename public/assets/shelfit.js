@@ -83,6 +83,20 @@ for (const form of document.querySelectorAll('[data-location-form]')) {
     chooseSection();
 }
 
+for (const form of document.querySelectorAll('[data-record-kind]')) {
+    const studyFields = form.form.querySelector('[data-study-fields]');
+    const bookFields = form.form.querySelector('[data-book-fields]');
+    const updateRecordFields = () => {
+        const isBook = form.value === 'book';
+        studyFields.hidden = isBook;
+        bookFields.hidden = !isBook;
+        for (const field of studyFields.querySelectorAll('input, select, textarea')) field.disabled = isBook;
+        for (const field of bookFields.querySelectorAll('input, select, textarea')) field.disabled = !isBook;
+    };
+    form.addEventListener('change', updateRecordFields);
+    updateRecordFields();
+}
+
 let errorId = 0;
 for (const form of document.querySelectorAll('[data-validate]')) {
     function clearError(field) {

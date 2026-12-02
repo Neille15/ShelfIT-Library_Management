@@ -12,24 +12,37 @@
     <header class="site-header">
         <div class="shell site-bar">
             <a class="brand" href="<?= h($base) ?>index.php">
-                <span class="brand-mark" aria-hidden="true">S</span>
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="currentColor"/><path d="M24 15c-7-5-13-5-17-3v22c5-2 11-1 17 4 6-5 12-6 17-4V12c-4-2-10-2-17 3Z" fill="#ffca58"/><path d="M24 16v21" stroke="#115c4d" stroke-width="2"/></svg></span>
                 <span><strong>ShelfIT</strong><small>PLV CEIT Library</small></span>
             </a>
             <nav aria-label="Main navigation">
                 <a href="<?= h($base) ?>index.php" <?= $staff ? '' : 'aria-current="page"' ?>>Catalog</a>
-                <a href="<?= h($base) ?>staff/index.php" <?= $staff ? 'aria-current="page"' : '' ?>>Staff editor</a>
+                <a href="<?= h($base) ?>subjects.php" <?= basename($_SERVER['SCRIPT_NAME']) === 'subjects.php' ? 'aria-current="page"' : '' ?>>Subjects</a>
+                <a href="<?= h($base) ?>saved.php" <?= basename($_SERVER['SCRIPT_NAME']) === 'saved.php' ? 'aria-current="page"' : '' ?>>Saved</a>
                 <?php if ($account !== null): ?>
                     <details class="account-dropdown" data-account-dropdown>
-                        <summary>Account <span aria-hidden="true">▾</span></summary>
+                        <summary>Staff <span aria-hidden="true">▾</span></summary>
                         <div class="account-dropdown-panel">
-                            <a href="<?= h($base) ?>staff/index.php?view=account" <?= input($_GET, 'view') === 'account' ? 'aria-current="page"' : '' ?>>Your account</a>
+                            <a href="<?= h($base) ?>staff/index.php?view=dashboard">Overview</a>
+                            <a href="<?= h($base) ?>staff/index.php?view=account">Your account</a>
                             <form method="post" action="<?= h($base) ?>staff/process.php">
                                 <?php staffForm('logout'); ?>
                                 <button type="submit">Sign out</button>
                             </form>
                         </div>
                     </details>
+                <?php elseif ($student !== null): ?>
+                    <details class="account-dropdown" data-account-dropdown>
+                        <summary><?= h($student['display_name']) ?> <span aria-hidden="true">▾</span></summary>
+                        <div class="account-dropdown-panel">
+                            <a href="<?= h($base) ?>saved.php">Saved books</a>
+                            <form method="post" action="<?= h($base) ?>account.php"><?php studentForm('student-logout'); ?><button type="submit">Sign out</button></form>
+                        </div>
+                    </details>
+                <?php else: ?>
+                    <a href="<?= h($base) ?>account.php">Sign in</a>
                 <?php endif; ?>
+                <?php if ($account === null): ?><a href="<?= h($base) ?>staff/index.php">Staff</a><?php endif; ?>
             </nav>
         </div>
     </header>

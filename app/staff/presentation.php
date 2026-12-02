@@ -45,7 +45,7 @@ function renderStaffPage(array $account, string $error = '', string $action = ''
     }
     $includeArchived = input($_GET, 'archived') === '1';
     ['record' => $record, 'studyMissing' => $studyMissing, 'staffStudies' => $staffStudies,
-        'tags' => $tags, 'assigned' => $assigned, 'copies' => $copies, 'layout' => $layout]
+        'tags' => $tags, 'assigned' => $assigned, 'copies' => $copies, 'layout' => $layout, 'counts' => $counts]
         = staffPageData($view, $studyId, $includeArchived);
     if ($studyMissing && $error === '') {
         http_response_code(404);

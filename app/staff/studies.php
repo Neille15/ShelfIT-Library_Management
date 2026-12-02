@@ -4,21 +4,36 @@ declare(strict_types=1);
 function saveStudy(): never
 {
     $studyId = id($_POST['study_id'] ?? null);
+    $kind = input($_POST, 'record_kind') === 'book' ? 'book' : 'study';
     $year = id($_POST['academic_year'] ?? null);
+    $publicationYear = id($_POST['publication_year'] ?? null);
     $type = input($_POST, 'study_type');
-    if ($year < 1900 || $year > 2199) {
+    if ($kind === 'study' && ($year < 1900 || $year > 2199)) {
         throw new StaffValidation('Enter a starting academic year between 1900 and 2199.');
     }
-    if (!in_array($type, STUDY_TYPES, true)) {
+    if ($kind === 'study' && !in_array($type, STUDY_TYPES, true)) {
         throw new StaffValidation('Choose Thesis or Capstone.');
+    }
+    if ($kind === 'book' && $publicationYear > 2199) {
+        throw new StaffValidation('Enter a publication year before 2200.');
+    }
+    $coverUrl = input($_POST, 'cover_url');
+    if ($coverUrl !== '' && (!filter_var($coverUrl, FILTER_VALIDATE_URL)
+        || parse_url($coverUrl, PHP_URL_SCHEME) !== 'https')) {
+        throw new StaffValidation('Use a valid HTTPS cover image URL.');
     }
     $data = [
         textField('title', 'Title', 255),
         textField('authors', 'Authors', 500),
-        textField('adviser', 'Adviser', 255, false),
-        textField('program', 'Degree program', 120),
-        $year, $type,
+        $kind === 'study' ? textField('adviser', 'Adviser', 255, false) : '',
+        $kind === 'study' ? textField('program', 'Degree program', 120) : textField('program', 'Collection', 120, false),
+        $kind === 'study' ? $year : ($publicationYear ?: null),
+        $kind === 'study' ? $type : 'Book',
         textField('summary', 'Abstract or summary', 5000, false),
+        $kind,
+        textField('isbn', 'ISBN', 20, false),
+        textField('publisher', 'Publisher', 255, false),
+        $coverUrl,
     ];
     $postedTags = $_POST['tags'] ?? [];
     if (!is_array($postedTags)) {
@@ -36,10 +51,11 @@ function saveStudy(): never
                 throw new StaffValidation('That study could not be found.');
             }
             query('UPDATE studies SET title = ?, authors = ?, adviser = ?, program = ?,
-                academic_year = ?, study_type = ?, summary = ? WHERE id = ?', [...$data, $studyId]);
+                academic_year = ?, study_type = ?, summary = ?, record_kind = ?, isbn = ?,
+                publisher = ?, cover_url = ? WHERE id = ?', [...$data, $studyId]);
         } else {
-            query('INSERT INTO studies (title, authors, adviser, program, academic_year, study_type, summary)
-                VALUES (?, ?, ?, ?, ?, ?, ?)', $data);
+            query('INSERT INTO studies (title, authors, adviser, program, academic_year, study_type, summary,
+                record_kind, isbn, publisher, cover_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', $data);
             $studyId = (int) db()->lastInsertId();
         }
         query('DELETE FROM study_tags WHERE study_id = ?', [$studyId]);
@@ -51,7 +67,7 @@ function saveStudy(): never
         db()->rollBack();
         throw $error;
     }
-    staffDone('Study saved.', staffUrl('study', ['id' => $studyId]));
+    staffDone($kind === 'book' ? 'Book saved.' : 'Study saved.', staffUrl('study', ['id' => $studyId]));
 }
 
 function saveCopy(): never

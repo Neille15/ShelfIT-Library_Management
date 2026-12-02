@@ -2,7 +2,7 @@
     $fields = $record;
     if ($error && $action === 'study-save') {
         $fields = [];
-        foreach (['title', 'authors', 'adviser', 'program', 'academic_year', 'study_type', 'summary'] as $field) {
+        foreach (['title', 'authors', 'adviser', 'program', 'academic_year', 'study_type', 'summary', 'record_kind', 'isbn', 'publisher', 'cover_url', 'publication_year'] as $field) {
             $fields[$field] = input($_POST, $field);
         }
         $assigned = is_array($_POST['tags'] ?? null) ? array_map('id', $_POST['tags']) : [];
@@ -10,12 +10,17 @@
     ?>
     <div class="split">
         <section class="stack">
-            <h2><?= $studyId ? 'Edit study details' : 'Add study' ?></h2>
+            <h2><?= $studyId ? 'Edit catalog record' : 'Add to catalog' ?></h2>
             <form method="post" action="<?= h(staffProcessUrl($view, $studyId)) ?>" class="panel stack" data-validate>
                 <?php staffForm('study-save'); ?>
                 <input type="hidden" name="study_id" value="<?= h($studyId ?: null) ?>">
+                <label>Record type <select name="record_kind" data-record-kind>
+                    <option value="book" <?= ($fields['record_kind'] ?? input($_GET, 'kind')) === 'book' ? 'selected' : '' ?>>Book</option>
+                    <option value="study" <?= ($fields['record_kind'] ?? input($_GET, 'kind') ?: 'study') === 'study' ? 'selected' : '' ?>>Thesis or capstone</option>
+                </select></label>
                 <label>Title <input name="title" maxlength="255" value="<?= h($fields['title'] ?? '') ?>" required></label>
-                <label>Authors <input name="authors" maxlength="500" value="<?= h($fields['authors'] ?? '') ?>" required></label>
+                <label>Author or authors <input name="authors" maxlength="500" value="<?= h($fields['authors'] ?? '') ?>" required></label>
+                <div data-study-fields class="stack">
                 <label>Adviser <input name="adviser" maxlength="255" value="<?= h($fields['adviser'] ?? '') ?>"></label>
                 <label>Degree program <input name="program" maxlength="120" value="<?= h($fields['program'] ?? '') ?>" required></label>
                 <div class="fields two-fields">
@@ -28,6 +33,16 @@
                         <?php endforeach; ?>
                     </select></label>
                 </div>
+                </div>
+                <div class="stack" data-book-fields>
+                    <label>ISBN <input name="isbn" maxlength="20" value="<?= h($fields['isbn'] ?? '') ?>"></label>
+                    <label>Publisher <input name="publisher" maxlength="255" value="<?= h($fields['publisher'] ?? '') ?>"></label>
+                    <div class="fields two-fields">
+                        <label>Publication year <input name="publication_year" type="number" min="1" max="2199" value="<?= h($fields['publication_year'] ?? '') ?>"></label>
+                        <label>Collection <input name="program" maxlength="120" value="<?= h($fields['program'] ?? '') ?>"></label>
+                    </div>
+                    <label>Cover image URL <input name="cover_url" type="url" maxlength="500" value="<?= h($fields['cover_url'] ?? '') ?>" placeholder="Optional HTTPS image URL"></label>
+                </div>
                 <label>Abstract or summary <textarea name="summary" maxlength="5000" rows="4"><?= h($fields['summary'] ?? '') ?></textarea></label>
                 <?php if ($tags): ?>
                     <fieldset><legend>Subjects</legend><div class="choices">
@@ -39,7 +54,7 @@
                 <?php else: ?>
                     <p class="muted">You can add subject tags from <a href="<?= h(staffUrl('tags')) ?>">Subjects</a>.</p>
                 <?php endif; ?>
-                <div><button class="primary" type="submit">Save study</button></div>
+                <div><button class="primary" type="submit">Save record</button></div>
             </form>
             <?php if ($studyId): ?>
                 <div class="actions">

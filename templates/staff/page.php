@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 $headings = [
-    'studies' => 'Manage studies',
-    'study' => 'Study record',
+    'dashboard' => 'Library overview',
+    'studies' => 'Catalog records',
+    'study' => 'Catalog record',
     'tags' => 'Manage subjects',
     'locations' => 'Manage shelf locations',
     'account' => 'Your account',
@@ -11,7 +12,8 @@ $headings = [
 pageStart($headings[$view], '../', true, $account);
 ?>
 <nav class="staff-nav" aria-label="Staff tools">
-    <a class="button" href="<?= h(staffUrl()) ?>" <?= in_array($view, ['studies', 'study'], true) ? 'aria-current="page"' : '' ?>>Studies</a>
+    <a class="button" href="<?= h(staffUrl('dashboard')) ?>" <?= $view === 'dashboard' ? 'aria-current="page"' : '' ?>>Overview</a>
+    <a class="button" href="<?= h(staffUrl()) ?>" <?= in_array($view, ['studies', 'study'], true) ? 'aria-current="page"' : '' ?>>Catalog</a>
     <a class="button" href="<?= h(staffUrl('tags')) ?>" <?= $view === 'tags' ? 'aria-current="page"' : '' ?>>Subjects</a>
     <a class="button" href="<?= h(staffUrl('locations')) ?>" <?= $view === 'locations' ? 'aria-current="page"' : '' ?>>Shelf locations</a>
 </nav>
@@ -21,6 +23,9 @@ pageStart($headings[$view], '../', true, $account);
 
 <?php
 switch ($view) {
+    case 'dashboard':
+        require __DIR__ . '/dashboard.php';
+        break;
     case 'studies':
         require __DIR__ . '/studies.php';
         break;

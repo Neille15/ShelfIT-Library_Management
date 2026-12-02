@@ -26,7 +26,7 @@ chmod 600 config.local.php
 
 Enter the database username and password in `config.local.php`. The example connects to XAMPP's local MariaDB socket. Adjust the DSN if your XAMPP installation uses a different socket or a local TCP connection. Grant the Apache runtime user read access to the configuration through file ownership or a restricted group if Apache runs under a different user. Keep the configuration outside the document root.
 
-Create the initial account from the repository directory, then enter the requested password at the prompt:
+The fresh schema already includes the demo staff account listed below. Sign in with it for a local demonstration, or create a separate staff account from the repository directory and enter the requested password at the prompt:
 
 ```bash
 /opt/lampp/bin/php bin/create-staff.php librarian
@@ -58,6 +58,8 @@ Staff can change their own username or password under **Staff editor → Account
 
 These steps assume XAMPP is installed at `C:\xampp` and the project is at `C:\Projects\ShelfIT-Library_Management`. Adjust the paths if yours differ. Use PHP 8.2 or newer. Git supplies the code only: each Windows computer needs its own database and ignored `config.local.php`.
 
+For an existing catalog, back up the database and apply `migrations/2026-12-02-catalog-and-students.sql` once in phpMyAdmin. A fresh database should use the updated `schema.sql`.
+
 ### 1. Install XAMPP and get the project
 
 1. Install [XAMPP for Windows](https://www.apachefriends.org/), then open the XAMPP Control Panel and start **Apache** and **MySQL**.
@@ -82,9 +84,18 @@ Confirm `pdo_mysql` and `mbstring` appear in the module list. If missing, enable
 ### 2. Create or import the local database
 
 1. Open [phpMyAdmin](http://localhost/phpmyadmin/) and sign in using your local database administrator account.
-2. Create `shelfit` with collation `utf8mb4_unicode_ci`. Select it, choose **Import**, and load `schema.sql` for a fresh, empty catalog.
+2. Create `shelfit` with collation `utf8mb4_unicode_ci`. Select it, choose **Import**, and load `schema.sql` for a fresh database with demo data.
 3. To copy an existing installation, import its SQL export into the Windows database instead. Git does not copy catalog records or staff accounts. Do not replace an existing database when only updating the code.
 4. Under **User accounts**, create `shelfit_app` for host `127.0.0.1` with a unique password. Grant only SELECT, INSERT, UPDATE, and DELETE on the `shelfit` database; leave global privileges unchecked.
+
+A fresh `schema.sql` import includes 24 fictional catalog examples, physical copy IDs and shelf locations, plus these demo sign-ins:
+
+| User type | Username / email | Password |
+| --- | --- | --- |
+| Staff | `shelfit_librarian_demo` | `c8b04bff6f0054aec462efb0` |
+| Student | `shelfit.student.demo@example.com` | `17b079be8394e7b489062b6d` |
+
+Use these accounts for local coursework demonstrations only. Change or remove the demo accounts before making an installation accessible to other people. Existing database installations are not seeded by importing the fresh-install schema; keep existing data and use the migration instructions above when upgrading.
 
 ### 3. Configure the Windows database connection
 
@@ -107,9 +118,9 @@ return [
 
 Use the password from step 2. If MySQL uses a different port, update `3306` to match. Keep this file private and untracked. In Windows folder security settings, allow your Windows account and the Apache runtime account the access they need; Apache also needs write access to `.shelfit-local` for recovery records. Do not grant broad access to other users.
 
-### 4. Create the first staff account
+### 4. Create a staff account (optional for a fresh demo database)
 
-Skip this step if you imported a database that already contains your staff account. From the project folder, use PowerShell's masked credential prompt and pipe the password to the existing PHP script:
+Skip this step if you plan to use the seeded demo account or imported a database that already contains your staff account. To create a separate account, use PowerShell's masked credential prompt and pipe the password to the existing PHP script:
 
 ```powershell
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -154,7 +165,7 @@ After `Syntax OK`, stop and start Apache in the XAMPP Control Panel. Open [Shelf
 
 ### 6. Verify the setup and recovery
 
-- Confirm the catalog and staff sign-in page load. A fresh database has an empty catalog.
+- Confirm the catalog and staff sign-in page load. A fresh database includes the demo catalog records and accounts listed above.
 - Sign in, open **Account → Password recovery codes**, verify your current password, and save the generated codes privately.
 - Confirm `http://localhost:8085/config.local.php` and `http://localhost:8085/.shelfit-local/` return 404. If private files are accessible, correct the document root before continuing.
 - For server-assisted recovery, run this from the project folder, replacing `librarian` with the existing username:
@@ -198,7 +209,9 @@ Generating another link for the same account replaces its previous link. Recover
 5. Export the `shelfit` database from phpMyAdmin for backups. Archive a study to remove it from public search while keeping its record and copies.
 6. To remove an archived study permanently, open it from **Show archived studies**, expand **Delete permanently**, and confirm. Its copy records and subject assignments are removed with the study. Shared subjects and shelf locations are preserved.
 
-The imported schema starts with an empty catalog. Confirm access to physical copies with library staff.
+The fresh-install schema includes fictional sample books, studies, copies, and shelf locations for demonstrating catalog and shelf-finder screens. Confirm actual copy locations with library staff before treating them as real inventory.
+
+Staff can add either a book or a thesis/capstone from the catalog editor. Public readers can create an account to save titles. Cover image URLs must use HTTPS. Records without a cover receive a generated ShelfIT illustration.
 
 ## Code organization
 
