@@ -1,31 +1,71 @@
 <?php
 declare(strict_types=1);
 
-function saveStudy(): never
+function catalogRecordRequirements(array $record, string $kind): array
 {
-    $studyId = id($_POST['study_id'] ?? null);
-    $kind = input($_POST, 'record_kind') === 'book' ? 'book' : 'study';
-    $yearInput = input($_POST, 'academic_year');
-    $year = id($yearInput);
-    $publicationYear = id($_POST['publication_year'] ?? null);
-    $type = input($_POST, 'study_type');
-    if ($kind === 'study' && (!$studyId || $yearInput !== '') && ($year < 1900 || $year > 2199)) {
-        throw new StaffValidation('Enter a starting academic year between 1900 and 2199.');
+    // Older records with incomplete metadata can still be edited in their current record type.
+    $newKind = ($record['record_kind'] ?? null) !== $kind;
+    return [
+        'adviser' => $newKind || $record['adviser'] !== '',
+        'program' => $newKind || $record['program'] !== '',
+        'year' => $newKind || catalogRecordYear($record) !== null,
+    ];
+}
+
+function catalogAuthors(): string
+{
+    $authors = [textField('authors', 'Author', 500)];
+    $additional = $_POST['additional_authors'] ?? [];
+    if (!is_array($additional)) {
+        throw new StaffValidation('Enter each additional author as text.');
     }
-    if ($kind === 'study' && !in_array($type, STUDY_TYPES, true)) {
+    foreach ($additional as $author) {
+        if (!is_string($author)) {
+            throw new StaffValidation('Enter each additional author as text.');
+        }
+        if (trim($author) !== '') {
+            $authors[] = trim($author);
+        }
+    }
+    $authors = implode('; ', $authors);
+    if (!mb_check_encoding($authors, 'UTF-8') || mb_strlen($authors) > 500) {
+        throw new StaffValidation('Author names must contain at most 500 characters in total.');
+    }
+    return $authors;
+}
+
+function catalogRecordFields(array $record, string $kind): array
+{
+    $isBook = $kind === 'book';
+    $required = catalogRecordRequirements($record, $kind);
+    $title = textField('title', 'Title', 255);
+    $authors = catalogAuthors();
+    $adviser = textField('adviser', 'Adviser', 255, $required['adviser']);
+    $programField = $isBook && !array_key_exists('program', $_POST) ? 'collection' : 'program';
+    $program = textField($programField, 'Degree program', 120, $required['program']);
+    $yearField = array_key_exists('year', $_POST) ? 'year' : ($isBook ? 'publication_year' : 'academic_year');
+    $yearInput = input($_POST, $yearField);
+    $year = id($yearInput) ?: null;
+    $yearLabel = $isBook ? 'Publication year' : 'Academic year';
+    $minimumYear = $isBook ? 1 : 1900;
+    if ($yearInput === '' && $required['year']) {
+        throw new StaffValidation("$yearLabel is required.");
+    }
+    if ($yearInput !== '' && ($year === null || $year < $minimumYear || $year > 2199)) {
+        throw new StaffValidation("$yearLabel must be a whole number between $minimumYear and 2199.");
+    }
+    $type = input($_POST, 'study_type');
+    if (!$isBook && !in_array($type, STUDY_TYPES, true)) {
         throw new StaffValidation('Choose an academic paper type.');
     }
-    if ($kind === 'book' && $publicationYear > 2199) {
-        throw new StaffValidation('Enter a publication year before 2200.');
-    }
-    $coverUrl = input($_POST, 'cover_url');
+    $coverUrl = $isBook ? textField('cover_url', 'Cover image URL', 500, false) : '';
     if ($coverUrl !== '' && (!filter_var($coverUrl, FILTER_VALIDATE_URL)
         || parse_url($coverUrl, PHP_URL_SCHEME) !== 'https')) {
         throw new StaffValidation('Use a valid HTTPS cover image URL.');
     }
     $copyCount = null;
     $copyCountInput = input($_POST, 'reported_copy_count');
-    if ($kind === 'study' && $copyCountInput !== '') {
+    if (!$isBook && $copyCountInput !== '') {
         $copyCount = filter_var($copyCountInput, FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 0, 'max_range' => 65535],
         ]);
@@ -33,23 +73,32 @@ function saveStudy(): never
             throw new StaffValidation('Enter a whole reported copy count between 0 and 65535.');
         }
     }
-    $catalogCode = $kind === 'study' ? textField('catalog_code', 'Catalog code', 80, false) : '';
-    $data = [
-        textField('title', 'Title', 255),
-        textField('authors', 'Authors', 500),
-        $kind === 'study' ? textField('adviser', 'Adviser', 255, false) : '',
-        $kind === 'study' ? textField('program', 'Degree program', 120, !$studyId)
-            : textField(array_key_exists('collection', $_POST) ? 'collection' : 'program', 'Collection', 120, false),
-        ($kind === 'study' ? $year : $publicationYear) ?: null,
-        $kind === 'study' ? $type : 'Book',
+    $catalogCode = $isBook ? '' : textField('catalog_code', 'Catalog code', 80, false);
+    return [
+        $title,
+        $authors,
+        $adviser,
+        $program,
+        $year >= 1900 ? $year : null,
+        $isBook ? $year : null,
+        $isBook ? 'Book' : $type,
         textField('summary', 'Abstract or summary', 5000, false),
         $kind,
-        textField('isbn', 'ISBN', 20, false),
-        textField('publisher', 'Publisher', 255, false),
+        $isBook ? textField('isbn', 'ISBN', 20, false) : '',
+        $isBook ? textField('publisher', 'Publisher', 255, false) : '',
         $coverUrl,
         $catalogCode === '' ? null : $catalogCode,
         $copyCount,
     ];
+}
+
+function saveStudy(): never
+{
+    $studyId = id($_POST['study_id'] ?? null);
+    $kind = input($_POST, 'record_kind');
+    if (!in_array($kind, ['book', 'study'], true)) {
+        throw new StaffValidation('Choose a record type.');
+    }
     $postedTags = $_POST['tags'] ?? [];
     if (!is_array($postedTags)) {
         throw new StaffValidation('Choose subjects from the list.');
@@ -61,18 +110,24 @@ function saveStudy(): never
 
     db()->beginTransaction();
     try {
+        $record = [];
         if ($studyId) {
-            if (!query('SELECT id FROM studies WHERE id = ? FOR UPDATE', [$studyId])->fetchColumn()) {
+            $record = query('SELECT record_kind, adviser, program, academic_year, publication_year
+                FROM studies WHERE id = ? FOR UPDATE', [$studyId])->fetch();
+            if (!$record) {
                 throw new StaffValidation('That study could not be found.');
             }
+        }
+        $data = catalogRecordFields($record, $kind);
+        if ($studyId) {
             query('UPDATE studies SET title = ?, authors = ?, adviser = ?, program = ?,
-                academic_year = ?, study_type = ?, summary = ?, record_kind = ?, isbn = ?,
+                academic_year = ?, publication_year = ?, study_type = ?, summary = ?, record_kind = ?, isbn = ?,
                 publisher = ?, cover_url = ?, catalog_code = ?, reported_copy_count = ?
                 WHERE id = ?', [...$data, $studyId]);
         } else {
-            query('INSERT INTO studies (title, authors, adviser, program, academic_year, study_type, summary,
+            query('INSERT INTO studies (title, authors, adviser, program, academic_year, publication_year, study_type, summary,
                 record_kind, isbn, publisher, cover_url, catalog_code, reported_copy_count)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', $data);
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', $data);
             $studyId = (int) db()->lastInsertId();
         }
         query('DELETE FROM study_tags WHERE study_id = ?', [$studyId]);

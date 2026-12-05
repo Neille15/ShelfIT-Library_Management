@@ -1,6 +1,18 @@
 <?php
 declare(strict_types=1);
 
+function additionalAuthorRow(string $author): void
+{
+    ?>
+    <div class="author-row" data-author-row>
+        <label>Additional author (optional)
+            <input name="additional_authors[]" maxlength="500" value="<?= h($author) ?>">
+        </label>
+        <button type="button" data-remove-author hidden>Remove author</button>
+    </div>
+    <?php
+}
+
 function copyForm(int $studyId, array $copy, array $layout, bool $open = false): void
 {
     $copyId = $copy['id'] ?? null;

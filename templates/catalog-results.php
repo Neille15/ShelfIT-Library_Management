@@ -10,7 +10,7 @@
                     <div class="result-cover"><?= $study['cover_url'] !== '' ? '<img class="book-cover" src="' . h($study['cover_url']) . '" alt="Cover of ' . h($study['title']) . '" loading="lazy">' : bookCover($study) ?></div>
                     <div class="result-copy"><h3><a href="<?= h(url('study.php', ['id' => $study['id'], ...$filters])) ?>"><?= h($study['title']) ?></a></h3>
                     <p><?= h($study['authors']) ?></p>
-                    <p class="muted"><?= $study['record_kind'] === 'book' ? h($study['publisher'] . ($study['publication_year'] ? ' · ' . $study['publication_year'] : '')) : h(academicRecordMetadata($study)) ?></p></div>
+                    <p class="muted"><?= $study['record_kind'] === 'book' ? h(implode(' · ', array_filter([$study['publisher'], catalogRecordYear($study)]))) : h(academicRecordMetadata($study)) ?></p></div>
                 </div>
             </li>
         <?php endforeach; ?>

@@ -146,17 +146,45 @@ for (const form of document.querySelectorAll('[data-location-form]')) {
     chooseSection();
 }
 
-for (const form of document.querySelectorAll('[data-record-kind]')) {
-    const studyFields = form.form.querySelector('[data-study-fields]');
-    const bookFields = form.form.querySelector('[data-book-fields]');
+for (const fields of document.querySelectorAll('[data-author-fields]')) {
+    const list = fields.querySelector('[data-additional-authors]');
+    const add = fields.querySelector('[data-add-author]');
+    const template = fields.querySelector('[data-author-template]');
+    add.hidden = false;
+    for (const button of list.querySelectorAll('[data-remove-author]')) button.hidden = false;
+    add.addEventListener('click', () => {
+        const row = template.content.firstElementChild.cloneNode(true);
+        row.querySelector('[data-remove-author]').hidden = false;
+        list.append(row);
+        row.querySelector('input').focus();
+    });
+    list.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-remove-author]');
+        if (!button) return;
+        button.closest('[data-author-row]').remove();
+        add.focus();
+    });
+}
+
+for (const kind of document.querySelectorAll('[data-record-kind]')) {
+    const form = kind.form;
+    const studyFields = form.querySelector('[data-study-fields]');
+    const bookFields = form.querySelector('[data-book-fields]');
+    const year = form.elements.year;
+    const yearLabel = form.querySelector('[data-record-year-label]');
+    const fieldsRequiredOnKindChange = form.querySelectorAll('[data-required-on-kind-change]');
     const updateRecordFields = () => {
-        const isBook = form.value === 'book';
+        const isBook = kind.value === 'book';
         studyFields.hidden = isBook;
         bookFields.hidden = !isBook;
+        form.elements.study_type.required = !isBook;
+        year.min = isBook ? '1' : '1900';
+        yearLabel.textContent = isBook ? 'Publication year' : 'Academic year starts in';
+        for (const field of fieldsRequiredOnKindChange) field.required = kind.value !== kind.dataset.originalKind;
         for (const field of studyFields.querySelectorAll('input, select, textarea')) field.disabled = isBook;
         for (const field of bookFields.querySelectorAll('input, select, textarea')) field.disabled = !isBook;
     };
-    form.addEventListener('change', updateRecordFields);
+    kind.addEventListener('change', updateRecordFields);
     updateRecordFields();
 }
 

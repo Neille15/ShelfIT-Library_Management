@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 function staffView(string $requested): string
 {
+    if ($requested === '') {
+        return 'dashboard';
+    }
     return in_array($requested, ['dashboard', 'studies', 'study', 'tags', 'locations', 'account'], true)
         ? $requested : 'studies';
 }

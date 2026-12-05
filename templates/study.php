@@ -9,7 +9,7 @@ pageStart($study['title']);
     <div class="detail-heading">
     <h1><?= h($study['title']) ?></h1>
     <p><?= h($study['authors']) ?></p>
-    <p class="muted"><?= $study['record_kind'] === 'book' ? h(implode(' · ', array_filter([$study['publisher'], $study['publication_year'], $study['isbn'] ? 'ISBN ' . $study['isbn'] : '']))) : h(academicRecordMetadata($study)) ?></p>
+    <p class="muted"><?= $study['record_kind'] === 'book' ? h(implode(' · ', array_filter([$study['publisher'], catalogRecordYear($study), $study['isbn'] ? 'ISBN ' . $study['isbn'] : '']))) : h(academicRecordMetadata($study)) ?></p>
     </div>
 </section>
 <div class="split">

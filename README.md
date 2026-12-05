@@ -225,6 +225,8 @@ Download the library workbook as an XLSX with Sheet1, Sheet2, and Sheet3 and put
 
 Check the database name and source row references in the dry-run report before applying. The importer preserves matching records and adds only new papers. The reported copy count comes from the workbook. Staff manage individual copies and shelf locations in the editor.
 
+The importer retains all listed authors and records `not included` when neither adviser column has a name. For an existing import, run `migrations/2026-12-05-imported-study-advisers.sql` to label blank adviser fields on imported studies.
+
 ### Apply the approved study shelving plan
 
 For the pilot catalog with the original 732 imported studies, back up the database and apply `migrations/2026-12-05-study-shelving.sql` after the academic catalog migration. A fresh database created from `schema.sql` already has the shelving table.

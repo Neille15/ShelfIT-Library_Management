@@ -33,6 +33,15 @@ function academicYear(int|string|null $year): string
     return $year === null ? 'Year unknown' : $year . '–' . ($year + 1);
 }
 
+function catalogRecordYear(array $record): ?int
+{
+    $year = $record['academic_year'] ?? null;
+    if (($record['record_kind'] ?? null) === 'book') {
+        $year = $record['publication_year'] ?? $year;
+    }
+    return $year === null ? null : (int) $year;
+}
+
 function academicRecordMetadata(array $record): string
 {
     return implode(' · ', array_filter([

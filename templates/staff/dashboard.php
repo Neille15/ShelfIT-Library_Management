@@ -4,7 +4,6 @@
     <a class="panel staff-stat" href="<?= h(staffUrl('studies')) ?>"><strong><?= h($counts['copies']) ?></strong><span>Physical copies</span></a>
 </section>
 <div class="actions">
-    <a class="button primary" href="<?= h(staffUrl('study', ['kind' => 'book'])) ?>">Add a book</a>
-    <a class="button" href="<?= h(staffUrl('study', ['kind' => 'study'])) ?>">Add an academic paper</a>
+    <a class="button primary" href="<?= h(staffUrl('study', ['kind' => 'book'])) ?>">Add book</a>
     <a class="button" href="<?= h(staffUrl('locations')) ?>">Manage shelf locations</a>
 </div>

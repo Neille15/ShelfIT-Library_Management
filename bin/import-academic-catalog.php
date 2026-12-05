@@ -160,7 +160,7 @@ function collectCatalogRecords(array $tabs, array &$report): array
                 'source' => $source,
                 'title' => $title,
                 'authors' => implode('; ', $members),
-                'adviser' => implode('; ', $advisers),
+                'adviser' => $advisers ? implode('; ', $advisers) : 'not included',
                 'program' => $program,
                 'academic_year' => $yearText === '' ? null : (int) $yearText,
                 'study_type' => paperType($row['C'] ?? '', $source),
