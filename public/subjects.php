@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../app/catalog.php';
-$student = studentSession();
 $tags = query('SELECT t.id, t.name, COUNT(s.id) AS item_count FROM tags t
     LEFT JOIN study_tags st ON st.tag_id = t.id LEFT JOIN studies s ON s.id = st.study_id AND s.archived_at IS NULL
     GROUP BY t.id, t.name ORDER BY t.name')->fetchAll();

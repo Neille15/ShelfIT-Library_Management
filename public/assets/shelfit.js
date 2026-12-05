@@ -30,6 +30,69 @@ for (const button of document.querySelectorAll('[data-password-toggle]')) {
 
 const filters = document.querySelector('[data-catalog-filters]');
 if (filters) {
+    const search = filters.elements.q;
+    const results = document.querySelector('[data-catalog-results]');
+    const searchStatus = document.querySelector('[data-catalog-status]');
+    const searchError = document.querySelector('[data-catalog-error]');
+    let searchTimer;
+    let searchRequest;
+
+    function cancelLiveSearch() {
+        clearTimeout(searchTimer);
+        searchRequest?.abort();
+        searchRequest = null;
+        results.removeAttribute('aria-busy');
+        searchStatus.textContent = '';
+    }
+
+    async function loadCatalogResults() {
+        const request = new AbortController();
+        searchRequest = request;
+        const nextUrl = new URL(filters.action);
+        for (const [name, value] of new FormData(filters)) {
+            if (value.trim() !== '') nextUrl.searchParams.set(name, value.trim());
+        }
+        const fragmentUrl = new URL(nextUrl);
+        fragmentUrl.searchParams.set('fragment', 'results');
+        results.setAttribute('aria-busy', 'true');
+        searchStatus.textContent = 'Searching the catalog.';
+        try {
+            const response = await fetch(fragmentUrl, { signal: request.signal });
+            if (!response.ok) throw new Error('Catalog request failed.');
+            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const fragment = doc.querySelector('[data-catalog-results]');
+            const count = fragment?.querySelector('#result-count');
+            if (!count) throw new Error('Catalog results are missing.');
+            if (request.signal.aborted) return;
+
+            history.replaceState(history.state, '', nextUrl);
+            results.replaceChildren(...fragment.childNodes);
+            searchStatus.textContent = count.textContent.trim();
+        } catch {
+            if (request.signal.aborted) return;
+            searchStatus.textContent = '';
+            searchError.hidden = false;
+        } finally {
+            if (!request.signal.aborted) {
+                searchRequest = null;
+                results.removeAttribute('aria-busy');
+            }
+        }
+    }
+
+    function scheduleLiveSearch() {
+        cancelLiveSearch();
+        searchError.hidden = true;
+        searchTimer = setTimeout(loadCatalogResults, 300);
+    }
+
+    search.addEventListener('compositionstart', cancelLiveSearch);
+    search.addEventListener('compositionend', scheduleLiveSearch);
+    search.addEventListener('input', (event) => {
+        if (!event.isComposing) scheduleLiveSearch();
+    });
+    filters.addEventListener('submit', cancelLiveSearch);
+
     filters.addEventListener('change', (event) => {
         if (event.target.matches('select')) filters.requestSubmit();
     });
@@ -38,7 +101,7 @@ if (filters) {
         const hasFilters = [...new FormData(filters).values()].some((value) => value !== '');
         if (!hasFilters && !window.location.search) {
             event.preventDefault();
-            filters.elements.q.focus();
+            search.focus();
         }
     });
 }

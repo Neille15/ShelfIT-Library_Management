@@ -46,9 +46,11 @@ function copyForm(int $studyId, array $copy, array $layout, bool $open = false):
                     <select name="shelf_id">
                         <option value="">No shelf</option>
                         <?php foreach ($layout['shelves'] as $shelf): ?>
+                            <?php $compartment = academicCompartment($shelf); ?>
                             <option data-parent="<?= h($shelf['cabinet_id']) ?>" value="<?= h($shelf['id']) ?>"
                                 <?= $shelf['id'] === ($copy['shelf_id'] ?? null) ? 'selected' : '' ?>>
-                                <?= h($shelf['section_label']) ?> → <?= h($shelf['cabinet_label']) ?> → <?= h($shelf['label']) ?>
+                                <?= h($compartment ? compartmentText($compartment)
+                                    : implode(' → ', [$shelf['section_label'], $shelf['cabinet_label'], $shelf['label']])) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

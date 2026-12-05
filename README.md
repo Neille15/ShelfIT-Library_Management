@@ -58,7 +58,7 @@ Staff can change their own username or password under **Staff editor → Account
 
 These steps assume XAMPP is installed at `C:\xampp` and the project is at `C:\Projects\ShelfIT-Library_Management`. Adjust the paths if yours differ. Use PHP 8.2 or newer. Git supplies the code only: each Windows computer needs its own database and ignored `config.local.php`.
 
-For an existing catalog, back up the database and apply `migrations/2026-12-02-catalog-and-students.sql` once in phpMyAdmin. A fresh database should use the updated `schema.sql`.
+For an existing catalog, follow the upgrade steps under **Import the academic catalog**. For a fresh database, use the updated `schema.sql`.
 
 ### 1. Install XAMPP and get the project
 
@@ -88,14 +88,13 @@ Confirm `pdo_mysql` and `mbstring` appear in the module list. If missing, enable
 3. To copy an existing installation, import its SQL export into the Windows database instead. Git does not copy catalog records or staff accounts. Do not replace an existing database when only updating the code.
 4. Under **User accounts**, create `shelfit_app` for host `127.0.0.1` with a unique password. Grant only SELECT, INSERT, UPDATE, and DELETE on the `shelfit` database; leave global privileges unchecked.
 
-A fresh `schema.sql` import includes 24 fictional catalog examples, physical copy IDs and shelf locations, plus these demo sign-ins:
+A fresh `schema.sql` import includes 24 fictional catalog examples, physical copy IDs and shelf locations, plus a demo staff sign-in:
 
 | User type | Username / email | Password |
 | --- | --- | --- |
 | Staff | `shelfit_librarian_demo` | `c8b04bff6f0054aec462efb0` |
-| Student | `shelfit.student.demo@example.com` | `17b079be8394e7b489062b6d` |
 
-Use these accounts for local coursework demonstrations only. Change or remove the demo accounts before making an installation accessible to other people. Existing database installations are not seeded by importing the fresh-install schema; keep existing data and use the migration instructions above when upgrading.
+Use the demo staff account for local coursework demonstrations only. Change or remove it before making an installation accessible to other people. Keep existing data and use the migration instructions above when upgrading an existing installation.
 
 ### 3. Configure the Windows database connection
 
@@ -211,7 +210,35 @@ Generating another link for the same account replaces its previous link. Recover
 
 The fresh-install schema includes fictional sample books, studies, copies, and shelf locations for demonstrating catalog and shelf-finder screens. Confirm actual copy locations with library staff before treating them as real inventory.
 
-Staff can add either a book or a thesis/capstone from the catalog editor. Public readers can create an account to save titles. Cover image URLs must use HTTPS. Records without a cover receive a generated ShelfIT illustration.
+Staff can add books and academic papers from the catalog editor. Public readers can create an account to save titles. Cover image URLs must use HTTPS. Records without a cover receive a generated ShelfIT illustration.
+
+## Import the academic catalog
+
+Back up the database before upgrading. A pre-redesign catalog needs `migrations/2026-12-02-catalog-and-students.sql` first. A redesign catalog without the academic paper types and catalog metadata needs `migrations/2026-12-02-academic-catalog.sql`. Run each applicable migration once with a database administrator account. A database created from the current schema already has both sets of changes.
+
+Download the library workbook as an XLSX with Sheet1, Sheet2, and Sheet3 and put it outside the public document root. Run the importer with the PHP CLI that has PDO MySQL, mbstring, SimpleXML, and Zip enabled. These examples use Linux XAMPP. On Windows, use ``C:\xampp\php\php.exe`` in place of the PHP executable.
+
+```bash
+/opt/lampp/bin/php bin/import-academic-catalog.php --dry-run /private/academic-catalog.xlsx
+/opt/lampp/bin/php bin/import-academic-catalog.php --apply /private/academic-catalog.xlsx
+```
+
+Check the database name and source row references in the dry-run report before applying. The importer preserves matching records and adds only new papers. The reported copy count comes from the workbook. Staff manage individual copies and shelf locations in the editor.
+
+### Apply the approved study shelving plan
+
+For the pilot catalog with the original 732 imported studies, back up the database and apply `migrations/2026-12-05-study-shelving.sql` after the academic catalog migration. A fresh database created from `schema.sql` already has the shelving table.
+
+```sh
+/opt/lampp/bin/php bin/apply-study-shelving.php --dry-run
+/opt/lampp/bin/php bin/apply-study-shelving.php --apply
+```
+
+The preview checks the live assignments against the approved study-number workbook. Applying a matching plan creates the nine shelf units, their compartments, and one planned location per study. A repeat run reports zero new assignments.
+
+Open **Shelf Finder** from the public menu to search by title, catalog code, copy ID, or shelf code. The current code `1-L1-01` means Shelf 1, Left, Row 1, Book 1. The workbook's original code `S01-01-01` finds the same title. Rows run from top to bottom on each side of the shelf. Staff can record confirmed physical copy locations through the copy editor.
+
+Visitors use the catalog and Shelf Finder without accounts. Old borrower account and saved-list links return to the catalog. Existing borrower data stays in the database.
 
 ## Code organization
 
@@ -224,7 +251,7 @@ ShelfIT uses procedural PHP with separate page templates and one staff form proc
 
 All staff mutations pass through the shared processor and CSRF checks. Normal staff actions require sign-in; password recovery requires an unused recovery code or a valid, unexpired one-time recovery link generated from the server terminal. Keep queries parameterized, dynamic SQL identifiers allowlisted, displayed values escaped, and passwords hashed. Study/tag updates and permanent deletion retain their transactions. Password changes invalidate other sessions.
 
-Updating an existing installation requires no database import or migration. Keep the current database and private configuration, and keep Apache's document root set to `public/`. Deploy the complete `app/`, `templates/`, and `public/` directories together.
+When upgrading an existing installation, keep the current database and private configuration, apply the applicable migrations above, and keep Apache's document root set to `public/`. Deploy the complete `app/`, `templates/`, and `public/` directories together.
 
 ### Local viewing and syntax checks
 

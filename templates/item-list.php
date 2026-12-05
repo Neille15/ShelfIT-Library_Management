@@ -9,7 +9,7 @@
             </a>
             <div><h2><a href="study.php?id=<?= h($item['id']) ?>"><?= h($item['title']) ?></a></h2>
                 <p><?= h($item['authors']) ?></p>
-                <p class="muted"><?= $item['record_kind'] === 'book' ? h($item['publication_year'] ?: $item['publisher']) : h($item['program'] . ' · ' . academicYear((int) $item['academic_year'])) ?></p>
+                <p class="muted"><?= $item['record_kind'] === 'book' ? h($item['publication_year'] ?: $item['publisher']) : h(academicRecordMetadata($item)) ?></p>
             </div>
         </li>
     <?php endforeach; ?>

@@ -5,18 +5,23 @@ CREATE TABLE IF NOT EXISTS studies (
     adviser VARCHAR(255) NOT NULL DEFAULT '',
     program VARCHAR(120) NOT NULL,
     academic_year SMALLINT UNSIGNED NULL,
-    study_type ENUM('Thesis', 'Capstone', 'Book') NOT NULL DEFAULT 'Thesis',
+    study_type ENUM('Thesis', 'Capstone', 'Book', 'Research', 'Practicum', 'Report', 'Feasibility Study', 'Unclassified') NOT NULL DEFAULT 'Thesis',
     summary TEXT NOT NULL,
     record_kind ENUM('study', 'book') NOT NULL DEFAULT 'study',
     isbn VARCHAR(20) NOT NULL DEFAULT '',
     publisher VARCHAR(255) NOT NULL DEFAULT '',
     publication_year SMALLINT UNSIGNED NULL,
     cover_url VARCHAR(500) NOT NULL DEFAULT '',
+    catalog_code VARCHAR(80) NULL,
+    reported_copy_count SMALLINT UNSIGNED NULL,
+    catalog_import_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
     archived_at DATETIME NULL,
     INDEX catalog_order (archived_at, academic_year, id),
+    UNIQUE INDEX catalog_import_identity (catalog_import_key),
     CHECK (academic_year BETWEEN 1900 AND 2199)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Legacy borrower data retained for compatibility with existing catalogs.
 CREATE TABLE IF NOT EXISTS student_users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(254) NOT NULL UNIQUE,
@@ -72,6 +77,16 @@ CREATE TABLE IF NOT EXISTS shelves (
     FOREIGN KEY (cabinet_id) REFERENCES cabinets(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS study_shelving (
+    study_id INT UNSIGNED PRIMARY KEY,
+    shelf_id INT UNSIGNED NOT NULL,
+    position SMALLINT UNSIGNED NOT NULL,
+    UNIQUE (shelf_id, position),
+    FOREIGN KEY (study_id) REFERENCES studies(id) ON DELETE CASCADE,
+    FOREIGN KEY (shelf_id) REFERENCES shelves(id) ON DELETE RESTRICT,
+    CHECK (position BETWEEN 1 AND 99)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS copies (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     study_id INT UNSIGNED NOT NULL,
@@ -91,9 +106,6 @@ CREATE TABLE IF NOT EXISTS staff_users (
 -- Change these credentials before exposing a deployment beyond localhost.
 INSERT IGNORE INTO staff_users (username, password_hash)
 VALUES ('shelfit_librarian_demo', '$2y$10$cPEqjHpQYjW6akGkfstSbOMp.xs4nhmFHBP2pHDlw/FIBCAJ99nbG');
-
-INSERT IGNORE INTO student_users (email, display_name, password_hash)
-VALUES ('shelfit.student.demo@example.com', 'ShelfIT Demo Student', '$2y$10$6/a5nssSoAoLYMLYno4d0OCKjztzoTreQpsE7w8j6ZHV8tQ64hGX2');
 
 -- Seed catalog records are fictional examples for demonstrating the UI.
 -- The NOT EXISTS condition keeps this section safe to rerun.

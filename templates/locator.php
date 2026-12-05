@@ -1,6 +1,11 @@
-
-    <p class="directions"><?= h($copy ? locationText($copy) : 'No physical copies are listed. Ask library staff for help.') ?></p>
-    <?php if ($copy && $copy['shelf_id'] !== null): ?>
+    <?php if (!$copy || $copy['shelf_id'] === null): ?>
+        <p class="muted"><?= $copy ? 'Copy location has not been confirmed. Ask library staff for help.'
+            : 'No physical copies are listed. Ask library staff for help.' ?></p>
+    <?php else: ?>
+        <p class="directions"><strong>Confirmed copy location</strong><br><?= h(locationText($copy)) ?></p>
+        <?php if ($compartment = academicCompartment($copy)): ?>
+            <p><a href="<?= h(url('shelf-finder.php', ['compartment' => compartmentCode($compartment)])) ?>#finder-results">Show compartment on the shelf map</a></p>
+        <?php else: ?>
         <h3><?= h($copy['section_label']) ?></h3>
         <div class="shelf-map" aria-label="<?= h($copy['section_label']) ?> shelf diagram">
             <?php foreach ($locations['cabinets'] as $cabinet):
@@ -25,5 +30,5 @@
                 </section>
             <?php endforeach; ?>
         </div>
-        <p class="muted">Ask library staff to confirm access to this copy.</p>
+        <?php endif; ?>
     <?php endif;

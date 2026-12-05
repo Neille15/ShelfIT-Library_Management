@@ -2,7 +2,8 @@
     $fields = $record;
     if ($error && $action === 'study-save') {
         $fields = [];
-        foreach (['title', 'authors', 'adviser', 'program', 'academic_year', 'study_type', 'summary', 'record_kind', 'isbn', 'publisher', 'cover_url', 'publication_year'] as $field) {
+        foreach (['title', 'authors', 'adviser', 'program', 'collection', 'academic_year', 'study_type', 'summary',
+            'record_kind', 'isbn', 'publisher', 'cover_url', 'publication_year', 'catalog_code', 'reported_copy_count'] as $field) {
             $fields[$field] = input($_POST, $field);
         }
         $assigned = is_array($_POST['tags'] ?? null) ? array_map('id', $_POST['tags']) : [];
@@ -16,22 +17,26 @@
                 <input type="hidden" name="study_id" value="<?= h($studyId ?: null) ?>">
                 <label>Record type <select name="record_kind" data-record-kind>
                     <option value="book" <?= ($fields['record_kind'] ?? input($_GET, 'kind')) === 'book' ? 'selected' : '' ?>>Book</option>
-                    <option value="study" <?= ($fields['record_kind'] ?? input($_GET, 'kind') ?: 'study') === 'study' ? 'selected' : '' ?>>Thesis or capstone</option>
+                    <option value="study" <?= ($fields['record_kind'] ?? input($_GET, 'kind') ?: 'study') === 'study' ? 'selected' : '' ?>>Academic paper</option>
                 </select></label>
                 <label>Title <input name="title" maxlength="255" value="<?= h($fields['title'] ?? '') ?>" required></label>
                 <label>Author or authors <input name="authors" maxlength="500" value="<?= h($fields['authors'] ?? '') ?>" required></label>
                 <div data-study-fields class="stack">
                 <label>Adviser <input name="adviser" maxlength="255" value="<?= h($fields['adviser'] ?? '') ?>"></label>
-                <label>Degree program <input name="program" maxlength="120" value="<?= h($fields['program'] ?? '') ?>" required></label>
+                <label>Degree program <input name="program" maxlength="120" value="<?= h($fields['program'] ?? '') ?>" <?= $studyId ? '' : 'required' ?>></label>
                 <div class="fields two-fields">
                     <label>Academic year starts in <input name="academic_year" type="number" min="1900" max="2199" placeholder="2025"
-                        value="<?= h($fields['academic_year'] ?? '') ?>" required></label>
-                    <label>Study type <select name="study_type" required>
-                        <option value="">Choose a study type</option>
+                        value="<?= h($fields['academic_year'] ?? '') ?>" <?= $studyId ? '' : 'required' ?>></label>
+                    <label>Paper type <select name="study_type" required>
+                        <option value="">Choose a paper type</option>
                         <?php foreach (STUDY_TYPES as $type): ?>
                             <option <?= $type === ($fields['study_type'] ?? '') ? 'selected' : '' ?>><?= h($type) ?></option>
                         <?php endforeach; ?>
                     </select></label>
+                </div>
+                <div class="fields two-fields">
+                    <label>Catalog code <input name="catalog_code" maxlength="80" value="<?= h($fields['catalog_code'] ?? '') ?>"></label>
+                    <label>Reported copy count <input name="reported_copy_count" type="number" min="0" max="65535" value="<?= h($fields['reported_copy_count'] ?? '') ?>"></label>
                 </div>
                 </div>
                 <div class="stack" data-book-fields>
@@ -39,7 +44,7 @@
                     <label>Publisher <input name="publisher" maxlength="255" value="<?= h($fields['publisher'] ?? '') ?>"></label>
                     <div class="fields two-fields">
                         <label>Publication year <input name="publication_year" type="number" min="1" max="2199" value="<?= h($fields['publication_year'] ?? '') ?>"></label>
-                        <label>Collection <input name="program" maxlength="120" value="<?= h($fields['program'] ?? '') ?>"></label>
+                        <label>Collection <input name="collection" maxlength="120" value="<?= h($fields['collection'] ?? $fields['program'] ?? '') ?>"></label>
                     </div>
                     <label>Cover image URL <input name="cover_url" type="url" maxlength="500" value="<?= h($fields['cover_url'] ?? '') ?>" placeholder="Optional HTTPS image URL"></label>
                 </div>
@@ -83,6 +88,12 @@
         <section class="stack">
             <h2>Physical copies</h2>
             <?php if ($studyId): ?>
+                <?php if ($plan = $record['planned_location'] ?? null): ?>
+                    <div class="panel stack">
+                        <p><strong>Planned location</strong></p>
+                        <p><?= h($plan['text']) ?><?php if ($plan['code'] !== null): ?> <span class="location-code"><?= h($plan['code']) ?></span><?php endif; ?></p>
+                    </div>
+                <?php endif; ?>
                 <?php foreach ($copies as $copy) copyForm($studyId, $copy, $layout, $error && $action === 'copy-save' && $copy['id'] === id($_POST['copy_id'] ?? null)); ?>
                 <?php copyForm($studyId, [], $layout, !$copies || ($error && $action === 'copy-save' && !id($_POST['copy_id'] ?? null))); ?>
             <?php else: ?>

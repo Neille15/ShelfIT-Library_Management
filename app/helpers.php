@@ -28,7 +28,16 @@ function redirect(string $location): never
     exit;
 }
 
-function academicYear(int $year): string
+function academicYear(int|string|null $year): string
 {
-    return $year . '–' . ($year + 1);
+    return $year === null ? 'Year unknown' : $year . '–' . ($year + 1);
+}
+
+function academicRecordMetadata(array $record): string
+{
+    return implode(' · ', array_filter([
+        $record['program'],
+        academicYear($record['academic_year']),
+        $record['study_type'],
+    ]));
 }

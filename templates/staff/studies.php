@@ -1,6 +1,6 @@
     <div class="actions">
         <a class="button primary" href="<?= h(staffUrl('study', ['kind' => 'book'])) ?>">Add book</a>
-        <a class="button" href="<?= h(staffUrl('study', ['kind' => 'study'])) ?>">Add thesis or capstone</a>
+        <a class="button" href="<?= h(staffUrl('study', ['kind' => 'study'])) ?>">Add academic paper</a>
         <a class="button" href="<?= h(staffUrl('studies', $includeArchived ? [] : ['archived' => 1])) ?>">
             <?= $includeArchived ? 'Show active studies' : 'Show archived studies' ?>
         </a>
