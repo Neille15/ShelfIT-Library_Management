@@ -130,7 +130,25 @@ html[data-theme="dark"] {
     --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/*
+ * Always reserve the vertical scrollbar gutter. Without this, pages that fit
+ * in the viewport render ~15px wider than scrolling pages, which makes the
+ * sticky header (and the rest of the layout) visibly jump sideways when
+ * navigating between pages.
+ */
+html {
+    scrollbar-gutter: stable;
+}
+
+@supports not (scrollbar-gutter: stable) {
+    html {
+        overflow-y: scroll;
+    }
+}
 
 body {
     margin: 0;
@@ -383,6 +401,12 @@ button:active {
 }
 
 .btn-subtle:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+}
+
+.btn-subtle[aria-current="page"] {
     background: var(--accent-soft);
     color: var(--accent);
     border-color: transparent;
@@ -946,8 +970,167 @@ body.staff-layout {
 .site-footer {
     margin-top: auto;
     border-top: 1px solid var(--border-hairline);
-    padding-block: 1rem;
-    background: var(--bg-surface);
+    background: linear-gradient(180deg, var(--bg-surface), var(--bg-subtle));
+    color: var(--ink-secondary);
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.6fr);
+    gap: clamp(1.75rem, 5vw, 4rem);
+    padding-block: clamp(2rem, 4vw, 2.75rem) 2.25rem;
+}
+
+.footer-identity {
+    min-width: 0;
+}
+
+.footer-brand {
+    padding-left: 0;
+    width: fit-content;
+}
+
+.footer-blurb {
+    max-width: 36ch;
+    margin-top: 1rem;
+    color: var(--ink-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.footer-hours {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+    color: var(--ink-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.footer-hours svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: var(--accent);
+}
+
+.footer-hours strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+}
+
+.footer-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.footer-heading {
+    margin-bottom: 0.8rem;
+    color: var(--ink-tertiary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.footer-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+}
+
+.footer-links a {
+    display: inline-block;
+    color: var(--ink-secondary);
+    font-size: 0.9rem;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 160ms var(--ease-hig);
+}
+
+.footer-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--border-hairline);
+    color: var(--ink-tertiary);
+    font-size: 0.8rem;
+}
+
+.footer-bottom p {
+    margin: 0;
+}
+
+.footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-legal li + li::before {
+    content: "·";
+    margin-right: 1rem;
+    color: var(--border-strong);
+}
+
+.footer-top {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.footer-top:hover {
+    color: var(--accent);
+}
+
+@media (max-width: 900px) {
+    .footer-main {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    .footer-blurb {
+        max-width: 60ch;
+    }
+}
+
+@media (max-width: 560px) {
+    .footer-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem 1rem;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-legal {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .footer-legal li + li::before {
+        content: none;
+        margin: 0;
+    }
 }
 
 .results {
@@ -1622,6 +1805,8 @@ html[data-theme="dark"] .spotlight-filter-toggle:hover {
     align-items: center;
     gap: 0.4rem;
     overflow-x: auto;
+    padding: 7px 3px 5px;
+    margin: 0 -3px;
     scrollbar-width: none;
 }
 
@@ -2811,4 +2996,386 @@ html[data-theme="dark"] .mockup-location-banner {
         transition: none;
     }
     .mascot-book, .catalog-spark, .shelf-pulse-dot { animation: none; }
+}
+
+/* ==========================================================================
+   Unified Sign-In (Reader + Staff)
+   ========================================================================== */
+
+.auth-page {
+    display: grid;
+    padding-block: 0;
+    transform: translateY(-1rem);
+}
+
+.auth-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    min-height: 35rem;
+    border-radius: calc(var(--radius-lg) + 6px);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.auth-aside {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    color: #f4fbf7;
+    background:
+        radial-gradient(120% 90% at 100% 0%, rgba(255, 202, 88, 0.2), transparent 55%),
+        radial-gradient(90% 70% at 0% 100%, rgba(69, 196, 134, 0.22), transparent 60%),
+        linear-gradient(155deg, #143d2b 0%, #1e563d 52%, #2b6a4c 100%);
+}
+
+.auth-aside::after {
+    content: "";
+    position: absolute;
+    right: -9rem;
+    bottom: -9rem;
+    z-index: -1;
+    width: 22rem;
+    height: 22rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 0 0 3.5rem rgba(255, 255, 255, 0.045),
+        0 0 0 7rem rgba(255, 255, 255, 0.03);
+}
+
+.auth-aside > * {
+    position: relative;
+    z-index: 1;
+}
+
+.auth-aside-top {
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+}
+
+.auth-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.auth-eyebrow .brand-mark {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: var(--radius-sm);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.95rem;
+}
+
+.auth-aside h1 {
+    max-width: 17ch;
+    color: #ffffff;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+
+.auth-lead {
+    max-width: 44ch;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: clamp(0.95rem, 1.4vw, 1.02rem);
+    line-height: 1.6;
+}
+
+.auth-benefits {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.auth-benefits li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.auth-benefit-icon {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.auth-benefit-icon svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+.auth-aside-foot {
+    display: grid;
+    gap: 0.1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.auth-aside-foot strong {
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.auth-aside-label {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.auth-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    background: var(--bg-surface);
+}
+
+.auth-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+}
+
+.auth-switch-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition:
+        background-color 160ms var(--ease-hig),
+        border-color 160ms var(--ease-hig),
+        color 160ms var(--ease-hig),
+        box-shadow 160ms var(--ease-hig);
+}
+
+.auth-switch-link svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+}
+
+.auth-switch-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.auth-switch-link[aria-current="page"] {
+    background: var(--bg-surface);
+    border-color: var(--border-hairline);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+}
+
+.auth-form-heading {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+}
+
+.auth-form-heading h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.7rem);
+    letter-spacing: -0.026em;
+}
+
+.auth-form-heading p {
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.auth-form {
+    gap: 0.95rem;
+}
+
+.auth-submit {
+    width: 100%;
+    min-height: 46px;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+}
+
+.auth-inline-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.9rem;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+}
+
+.auth-inline-links a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-inline-links a:hover {
+    text-decoration: underline;
+}
+
+.auth-note {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.auth-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.9rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 0.85rem;
+}
+
+.auth-foot a {
+    color: var(--ink-secondary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-foot a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.auth-mini {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    display: grid;
+    gap: 1.15rem;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-mini h1 {
+    font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+    letter-spacing: -0.028em;
+}
+
+.auth-mini > .badge {
+    justify-self: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-card {
+        animation: auth-rise 420ms var(--ease-hig) both;
+    }
+}
+
+@keyframes auth-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 900px) {
+    .auth-card {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .auth-aside {
+        gap: 1.15rem;
+    }
+
+    .auth-aside h1 {
+        max-width: 24ch;
+    }
+}
+
+@media (max-width: 620px) {
+    .auth-aside {
+        gap: 0.8rem;
+        padding: 1.15rem 1.25rem;
+    }
+
+    .auth-aside h1 {
+        font-size: 1.5rem;
+    }
+
+    .auth-lead {
+        font-size: 0.9rem;
+    }
+
+    .auth-benefits,
+    .auth-aside-foot {
+        display: none;
+    }
+
+    .auth-aside::after {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .auth-aside,
+    .auth-main {
+        padding: 1.25rem;
+    }
+
+    .auth-switch-link {
+        font-size: 0.86rem;
+    }
+
+    .auth-inline-links,
+    .auth-foot {
+        justify-content: flex-start;
+    }
 }

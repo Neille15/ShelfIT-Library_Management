@@ -68,10 +68,7 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
                         </div>
                     </details>
                 <?php else: ?>
-                    <a class="header-nav-link" href="<?= h($base) ?>account.php" <?= $currentScript === 'account.php' ? 'aria-current="page"' : '' ?>>Sign in</a>
-                <?php endif; ?>
-                <?php if ($account === null): ?>
-                    <a class="btn btn-subtle btn-sm" href="<?= h($base) ?>staff/index.php" <?= $staff ? 'aria-current="page"' : '' ?>>Staff Portal</a>
+                    <a class="header-nav-link" href="<?= h($base) ?>account.php" <?= !$staff && $currentScript === 'account.php' ? 'aria-current="page"' : '' ?>>Sign in</a>
                 <?php endif; ?>
                 <button
                     type="button"

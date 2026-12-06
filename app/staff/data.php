@@ -72,9 +72,9 @@ function staffStudiesResults(bool $includeArchived, array &$filters): array
         [...$params, PAGE_SIZE, $offset]
     )->fetchAll();
 
-    $programs = query("SELECT DISTINCT program FROM studies WHERE $visibility AND program <> '' ORDER BY program")
+    $programs = query("SELECT DISTINCT program FROM studies s WHERE $visibility AND program <> '' ORDER BY program")
         ->fetchAll(PDO::FETCH_COLUMN);
-    $years = query("SELECT DISTINCT academic_year FROM studies WHERE $visibility AND academic_year IS NOT NULL ORDER BY academic_year DESC")
+    $years = query("SELECT DISTINCT academic_year FROM studies s WHERE $visibility AND academic_year IS NOT NULL ORDER BY academic_year DESC")
         ->fetchAll(PDO::FETCH_COLUMN);
 
     return [$rows, $total, $pages, compact('programs', 'years')];

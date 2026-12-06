@@ -18,7 +18,7 @@ $landingStats ??= ['titles' => 0, 'located_copies' => 0, 'subjects' => 0];
             </p>
             <div class="landing-hero-actions">
                 <a class="btn btn-primary landing-cta" href="catalog.php">Explore Catalog →</a>
-                <a class="btn btn-subtle landing-cta" href="staff/">Staff Portal</a>
+                <a class="btn btn-subtle landing-cta" href="account.php?role=staff">Staff Portal</a>
             </div>
             <dl class="landing-hero-stats" aria-label="Collection summary">
                 <div>
@@ -216,7 +216,7 @@ $landingStats ??= ['titles' => 0, 'located_copies' => 0, 'subjects' => 0];
         <?php endif; ?>
     </section>
 
-    <section class="landing-info-bar" aria-label="Library hours and location">
+    <section class="landing-info-bar" id="library-hours" aria-label="Library hours and location">
         <div class="landing-info-item">
             <span class="landing-info-label">Operating Hours</span>
             <strong>Mon – Fri · 8:00 AM – 5:00 PM</strong>

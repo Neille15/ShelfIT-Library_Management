@@ -16,7 +16,7 @@ $error = '';
 if (!$account && !in_array($action, ['login', 'password-reset', 'recovery-code-reset'], true)) {
     http_response_code(403);
     $error = 'Sign in to make changes.';
-} elseif (!validCsrf()) {
+} elseif (!($action === 'login' ? validStaffLoginToken() : validCsrf())) {
     http_response_code(403);
     $error = 'This form expired. Reload the page and try again.';
 } elseif (in_array($action, ['password-reset', 'recovery-code-reset'], true)) {
@@ -62,7 +62,10 @@ if ($action === 'password-reset') {
 }
 
 if (!$account) {
-    require __DIR__ . '/../../templates/staff/login.php';
-    exit;
+    // Keep the failed attempt out of the address bar and avoid resubmission
+    // warnings when the visitor refreshes the page.
+    $_SESSION['login_error'] = $error;
+    $_SESSION['login_username'] = input($_POST, 'username');
+    redirect('index.php');
 }
 renderStaffPage($account, $error, $action);
