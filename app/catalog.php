@@ -147,8 +147,8 @@ function bookCover(array $record): string
     $title = h(mb_substr((string) ($record['title'] ?? 'Library book'), 0, 34));
     $colors = [['#115c4d', '#d8eee4'], ['#55457e', '#eee8fa'], ['#8a492e', '#f8e0c8'], ['#2a5875', '#dcecf2']];
     [$background, $accent] = $colors[((int) ($record['id'] ?? 0)) % count($colors)];
-    return '<svg class="book-cover" viewBox="0 0 120 160" role="img" aria-label="Illustrated cover for ' . $title . '">'
-        . '<rect width="120" height="160" rx="8" fill="' . $background . '"/>'
+    return '<svg class="book-cover" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated cover for ' . $title . '">'
+        . '<rect width="120" height="160" fill="' . $background . '"/>'
         . '<path d="M13 14h94v132H13z" fill="none" stroke="' . $accent . '" stroke-width="2"/>'
         . '<path d="M23 105h74M23 115h58M23 125h64" stroke="' . $accent . '" stroke-width="3" stroke-linecap="round"/>'
         . '<path d="M35 84V47h15v37M54 84V31h15v53M73 84V56h15v28" fill="' . $accent . '"/>'

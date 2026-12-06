@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 pageStart('Library catalog');
 
-$hasActiveFilters = $filters['q'] !== ''
-    || ($filters['kind'] ?? '') !== ''
-    || $filters['program'] !== ''
-    || $filters['year'] !== null
-    || $filters['type'] !== ''
-    || $filters['tag'] !== null;
+$activeDropdownFilters = 0;
+if (($filters['kind'] ?? '') !== '') $activeDropdownFilters++;
+if ($filters['program'] !== '') $activeDropdownFilters++;
+if ($filters['year'] !== null) $activeDropdownFilters++;
+if ($filters['type'] !== '') $activeDropdownFilters++;
+if ($filters['tag'] !== null) $activeDropdownFilters++;
+
+$hasActiveFilters = $filters['q'] !== '' || $activeDropdownFilters > 0;
 
 $studyTagsMap = [];
 $studyCopiesMap = [];
@@ -46,7 +48,7 @@ if ($studies && function_exists('query')) {
 ?>
 <section class="hero catalog-hero">
     <div class="catalog-intro">
-        <div>
+        <div class="catalog-intro-copy">
             <span class="badge badge-info">PLV CEIT Library</span>
             <h1>Find a book or study</h1>
             <p class="muted">Search books, theses, and capstones and locate their exact physical shelf.</p>
@@ -90,32 +92,48 @@ if ($studies && function_exists('query')) {
                     aria-label="Clear search query"
                     <?= $filters['q'] === '' ? 'hidden' : '' ?>>×</button>
                 <kbd class="spotlight-kbd" aria-hidden="true" title="Press / or Cmd+K to search">⌘K</kbd>
+                <button
+                    type="button"
+                    class="spotlight-filter-toggle<?= $activeDropdownFilters > 0 ? ' has-active' : '' ?>"
+                    data-filters-toggle
+                    aria-expanded="<?= $activeDropdownFilters > 0 ? 'true' : 'false' ?>"
+                    aria-controls="catalogFiltersPanel">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path stroke-linecap="round" d="M3.5 5.5h13M6 10h8M8.5 14.5h3"/>
+                    </svg>
+                    <span>Filters</span>
+                    <?php if ($activeDropdownFilters > 0): ?>
+                        <span class="filter-count-badge"><?= h($activeDropdownFilters) ?></span>
+                    <?php endif; ?>
+                </button>
                 <button class="btn btn-primary btn-sm spotlight-submit" type="submit">Search</button>
             </div>
         </div>
 
-        <div class="filter-pills" role="group" aria-label="Catalog filters">
-            <label class="filter-pill<?= ($filters['kind'] ?? '') !== '' ? ' is-active' : '' ?>">
-                <span class="filter-pill-label">Collection</span>
-                <select name="kind" aria-label="Collection">
-                    <option value="">All titles</option>
-                    <option value="book" <?= ($filters['kind'] ?? '') === 'book' ? 'selected' : '' ?>>Books</option>
-                    <option value="study" <?= ($filters['kind'] ?? '') === 'study' ? 'selected' : '' ?>>Theses &amp; capstones</option>
-                </select>
-            </label>
-            <?php foreach ($choices as $name => [$label, $placeholder, $options]): ?>
-                <?php $isSelected = $filters[$name] !== '' && $filters[$name] !== null; ?>
-                <label class="filter-pill<?= $isSelected ? ' is-active' : '' ?>">
-                    <span class="filter-pill-label"><?= h($label) ?></span>
-                    <select name="<?= h($name) ?>" aria-label="<?= h($label) ?>">
-                        <option value=""><?= h($placeholder) ?></option>
-                        <?php foreach ($options as [$value, $text]): ?>
-                            <option value="<?= h($value) ?>" <?= $value === $filters[$name] ? 'selected' : '' ?>><?= h($text) ?></option>
-                        <?php endforeach; ?>
+        <div class="spotlight-filters" id="catalogFiltersPanel" data-filters-panel<?= $activeDropdownFilters > 0 ? '' : ' hidden' ?>>
+            <div class="filter-pills" role="group" aria-label="Catalog filters">
+                <label class="filter-pill<?= ($filters['kind'] ?? '') !== '' ? ' is-active' : '' ?>">
+                    <select name="kind" aria-label="Collection">
+                        <option value="">All titles</option>
+                        <option value="book" <?= ($filters['kind'] ?? '') === 'book' ? 'selected' : '' ?>>Books</option>
+                        <option value="study" <?= ($filters['kind'] ?? '') === 'study' ? 'selected' : '' ?>>Theses &amp; capstones</option>
                     </select>
                 </label>
-            <?php endforeach; ?>
-            <a class="btn btn-subtle btn-sm filter-reset<?= $hasActiveFilters ? '' : ' is-quiet' ?>" href="index.php" data-clear-search>Reset all</a>
+                <?php foreach ($choices as $name => [$label, $placeholder, $options]): ?>
+                    <?php $isSelected = $filters[$name] !== '' && $filters[$name] !== null; ?>
+                    <label class="filter-pill<?= $isSelected ? ' is-active' : '' ?>">
+                        <select name="<?= h($name) ?>" aria-label="<?= h($label) ?>">
+                            <option value=""><?= h($placeholder) ?></option>
+                            <?php foreach ($options as [$value, $text]): ?>
+                                <option value="<?= h($value) ?>" <?= $value === $filters[$name] ? 'selected' : '' ?>><?= h($text) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endforeach; ?>
+                <?php if ($hasActiveFilters): ?>
+                    <a class="btn btn-subtle btn-sm filter-reset" href="index.php" data-clear-search>Reset</a>
+                <?php endif; ?>
+            </div>
         </div>
     </form>
 </section>

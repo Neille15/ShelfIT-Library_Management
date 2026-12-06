@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 ['filters' => $filters, 'total' => $total, 'pages' => $pages, 'choices' => $choices] = staffStudiesMeta();
 
-$hasActiveFilters = $filters['q'] !== ''
-    || $filters['kind'] !== ''
-    || $filters['program'] !== ''
-    || $filters['year'] !== null
-    || $filters['type'] !== '';
+$activeDropdownFilters = 0;
+if ($filters['kind'] !== '') $activeDropdownFilters++;
+if ($filters['program'] !== '') $activeDropdownFilters++;
+if ($filters['year'] !== null) $activeDropdownFilters++;
+if ($filters['type'] !== '') $activeDropdownFilters++;
+
+$hasActiveFilters = $filters['q'] !== '' || $activeDropdownFilters > 0;
 
 $baseParams = $includeArchived ? ['archived' => 1] : [];
 ?>
@@ -52,48 +54,60 @@ $baseParams = $includeArchived ? ['archived' => 1] : [];
                 data-spotlight-clear
                 aria-label="Clear filter query"
                 <?= $filters['q'] === '' ? 'hidden' : '' ?>>×</button>
+            <button
+                type="button"
+                class="spotlight-filter-toggle<?= $activeDropdownFilters > 0 ? ' has-active' : '' ?>"
+                data-filters-toggle
+                aria-expanded="<?= $activeDropdownFilters > 0 ? 'true' : 'false' ?>"
+                aria-controls="staffFiltersPanel">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path stroke-linecap="round" d="M3.5 5.5h13M6 10h8M8.5 14.5h3"/>
+                </svg>
+                <span>Filters</span>
+                <?php if ($activeDropdownFilters > 0): ?>
+                    <span class="filter-count-badge"><?= h($activeDropdownFilters) ?></span>
+                <?php endif; ?>
+            </button>
             <button class="btn btn-primary btn-sm spotlight-submit" type="submit">Filter</button>
         </div>
 
-        <div class="filter-pills" role="group" aria-label="Staff catalog filters">
-            <label class="filter-pill<?= $filters['kind'] !== '' ? ' is-active' : '' ?>">
-                <span class="filter-pill-label">Collection</span>
-                <select name="kind" aria-label="Collection">
-                    <option value="">All types</option>
-                    <option value="study" <?= $filters['kind'] === 'study' ? 'selected' : '' ?>>Theses &amp; capstones</option>
-                    <option value="book" <?= $filters['kind'] === 'book' ? 'selected' : '' ?>>Books</option>
-                </select>
-            </label>
-            <label class="filter-pill<?= $filters['program'] !== '' ? ' is-active' : '' ?>">
-                <span class="filter-pill-label">Program</span>
-                <select name="program" aria-label="Program">
-                    <option value="">All programs</option>
-                    <?php foreach ($choices['programs'] as $program): ?>
-                        <option value="<?= h($program) ?>" <?= $program === $filters['program'] ? 'selected' : '' ?>><?= h($program) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label class="filter-pill<?= $filters['type'] !== '' ? ' is-active' : '' ?>">
-                <span class="filter-pill-label">Study type</span>
-                <select name="type" aria-label="Study type">
-                    <option value="">All study types</option>
-                    <?php foreach (STUDY_TYPES as $type): ?>
-                        <option value="<?= h($type) ?>" <?= $type === $filters['type'] ? 'selected' : '' ?>><?= h($type) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <label class="filter-pill<?= $filters['year'] !== null ? ' is-active' : '' ?>">
-                <span class="filter-pill-label">Year</span>
-                <select name="year" aria-label="Academic year">
-                    <option value="">All years</option>
-                    <?php foreach ($choices['years'] as $year): ?>
-                        <option value="<?= h($year) ?>" <?= (int) $year === $filters['year'] ? 'selected' : '' ?>><?= h(academicYear((int) $year)) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <?php if ($hasActiveFilters): ?>
-                <a class="btn btn-subtle btn-sm" href="<?= h(staffUrl('studies', $baseParams)) ?>" data-clear-search>Reset filters</a>
-            <?php endif; ?>
+        <div class="spotlight-filters" id="staffFiltersPanel" data-filters-panel<?= $activeDropdownFilters > 0 ? '' : ' hidden' ?>>
+            <div class="filter-pills" role="group" aria-label="Staff catalog filters">
+                <label class="filter-pill<?= $filters['kind'] !== '' ? ' is-active' : '' ?>">
+                    <select name="kind" aria-label="Collection">
+                        <option value="">All types</option>
+                        <option value="study" <?= $filters['kind'] === 'study' ? 'selected' : '' ?>>Theses &amp; capstones</option>
+                        <option value="book" <?= $filters['kind'] === 'book' ? 'selected' : '' ?>>Books</option>
+                    </select>
+                </label>
+                <label class="filter-pill<?= $filters['program'] !== '' ? ' is-active' : '' ?>">
+                    <select name="program" aria-label="Program">
+                        <option value="">All programs</option>
+                        <?php foreach ($choices['programs'] as $program): ?>
+                            <option value="<?= h($program) ?>" <?= $program === $filters['program'] ? 'selected' : '' ?>><?= h($program) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="filter-pill<?= $filters['type'] !== '' ? ' is-active' : '' ?>">
+                    <select name="type" aria-label="Study type">
+                        <option value="">All study types</option>
+                        <?php foreach (STUDY_TYPES as $type): ?>
+                            <option value="<?= h($type) ?>" <?= $type === $filters['type'] ? 'selected' : '' ?>><?= h($type) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="filter-pill<?= $filters['year'] !== null ? ' is-active' : '' ?>">
+                    <select name="year" aria-label="Academic year">
+                        <option value="">All years</option>
+                        <?php foreach ($choices['years'] as $year): ?>
+                            <option value="<?= h($year) ?>" <?= (int) $year === $filters['year'] ? 'selected' : '' ?>><?= h(academicYear((int) $year)) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <?php if ($hasActiveFilters): ?>
+                    <a class="btn btn-subtle btn-sm filter-reset" href="<?= h(staffUrl('studies', $baseParams)) ?>" data-clear-search>Reset</a>
+                <?php endif; ?>
+            </div>
         </div>
     </form>
 </section>

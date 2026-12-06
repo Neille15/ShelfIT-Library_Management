@@ -68,6 +68,20 @@ if (filters) {
     const searchInput = filters.querySelector('[data-spotlight-input]');
     const clearBtn = filters.querySelector('[data-spotlight-clear]');
     const shortcutBadge = filters.querySelector('.spotlight-kbd');
+    const filtersToggle = filters.querySelector('[data-filters-toggle]');
+    const filtersPanel = filters.querySelector('[data-filters-panel]');
+
+    if (filtersToggle && filtersPanel) {
+        filtersToggle.addEventListener('click', () => {
+            const isOpen = filtersToggle.getAttribute('aria-expanded') === 'true';
+            const nextOpen = !isOpen;
+            filtersToggle.setAttribute('aria-expanded', String(nextOpen));
+            filtersPanel.hidden = !nextOpen;
+            if (nextOpen) {
+                filtersPanel.querySelector('select')?.focus();
+            }
+        });
+    }
 
     const syncSpotlightUi = () => {
         if (!searchInput) return;
