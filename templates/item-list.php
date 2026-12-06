@@ -1,5 +1,5 @@
 <?php if (!$items): ?>
-    <section class="panel empty-state"><h2>Your shelf is waiting</h2><p>Browse the catalog and save a title to find it here.</p><a class="button primary" href="index.php">Browse catalog</a></section>
+    <section class="panel empty-state"><h2>Your shelf is waiting</h2><p>Browse the catalog and save a title to find it here.</p><a class="button primary" href="catalog.php">Browse catalog</a></section>
 <?php else: ?>
     <ul class="book-grid">
     <?php foreach ($items as $item): ?>

@@ -65,6 +65,100 @@ function catalogResults(array &$filters): array
     return [$rows, $total, $pages];
 }
 
+function studyCardMeta(array $studies): array
+{
+    $studyTagsMap = [];
+    $studyCopiesMap = [];
+    if (!$studies) {
+        return [$studyTagsMap, $studyCopiesMap];
+    }
+
+    $studyIds = array_values(array_unique(array_map(static fn (array $row): int => (int) $row['id'], $studies)));
+    $placeholders = implode(', ', array_fill(0, count($studyIds), '?'));
+
+    $tagRows = query(
+        "SELECT st.study_id, t.id, t.name
+         FROM study_tags st
+         JOIN tags t ON t.id = st.tag_id
+         WHERE st.study_id IN ($placeholders)
+         ORDER BY t.name",
+        $studyIds
+    )->fetchAll();
+    foreach ($tagRows as $tagRow) {
+        $studyTagsMap[(int) $tagRow['study_id']][] = $tagRow;
+    }
+
+    $copyRows = query(
+        "SELECT cp.study_id,
+                COUNT(*) AS copy_count,
+                SUM(cp.shelf_id IS NOT NULL) AS located_count,
+                MIN(sh.label) AS sample_shelf
+         FROM copies cp
+         LEFT JOIN shelves sh ON sh.id = cp.shelf_id
+         WHERE cp.study_id IN ($placeholders)
+         GROUP BY cp.study_id",
+        $studyIds
+    )->fetchAll();
+    foreach ($copyRows as $copyRow) {
+        $studyCopiesMap[(int) $copyRow['study_id']] = $copyRow;
+    }
+
+    return [$studyTagsMap, $studyCopiesMap];
+}
+
+function featuredStudies(int $limit = 3): array
+{
+    $limit = max(1, min(12, $limit));
+    $rows = query(
+        "SELECT s.id, s.title, s.authors, s.program, s.academic_year, s.study_type,
+                s.record_kind, s.publisher, s.publication_year, s.cover_url
+         FROM studies s
+         WHERE s.archived_at IS NULL AND s.record_kind = 'study'
+         ORDER BY s.academic_year DESC, s.id DESC
+         LIMIT ?",
+        [$limit]
+    )->fetchAll();
+
+    if (count($rows) < $limit) {
+        $existingIds = array_map(static fn (array $row): int => (int) $row['id'], $rows);
+        $excludeClause = '';
+        $params = [];
+        if ($existingIds) {
+            $excludeClause = ' AND s.id NOT IN (' . implode(', ', array_fill(0, count($existingIds), '?')) . ')';
+            $params = $existingIds;
+        }
+        $params[] = $limit - count($rows);
+        $fallback = query(
+            "SELECT s.id, s.title, s.authors, s.program, s.academic_year, s.study_type,
+                    s.record_kind, s.publisher, s.publication_year, s.cover_url
+             FROM studies s
+             WHERE s.archived_at IS NULL$excludeClause
+             ORDER BY s.academic_year DESC, s.id DESC
+             LIMIT ?",
+            $params
+        )->fetchAll();
+        $rows = array_merge($rows, $fallback);
+    }
+
+    return $rows;
+}
+
+function landingStats(): array
+{
+    return [
+        'titles' => (int) query('SELECT COUNT(*) FROM studies WHERE archived_at IS NULL')->fetchColumn(),
+        'located_copies' => (int) query(
+            'SELECT COUNT(*) FROM copies cp JOIN studies s ON s.id = cp.study_id
+             WHERE s.archived_at IS NULL AND cp.shelf_id IS NOT NULL'
+        )->fetchColumn(),
+        'subjects' => (int) query(
+            'SELECT COUNT(DISTINCT st.tag_id) FROM study_tags st
+             JOIN studies s ON s.id = st.study_id
+             WHERE s.archived_at IS NULL'
+        )->fetchColumn(),
+    ];
+}
+
 function studyTags(int $studyId): array
 {
     return query('SELECT t.id, t.name FROM tags t JOIN study_tags st ON st.tag_id = t.id

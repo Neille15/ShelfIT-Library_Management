@@ -7,7 +7,7 @@ $isBook = ($study['record_kind'] ?? 'study') === 'book';
 $copyCount = count($copies);
 ?>
 <div class="detail-topbar">
-    <a class="btn btn-subtle btn-sm" href="<?= h(url('index.php', $filters)) ?>">← Back to results</a>
+    <a class="btn btn-subtle btn-sm" href="<?= h(url('catalog.php', $filters)) ?>">← Back to results</a>
     <span class="badge <?= $copyCount > 0 ? 'badge-success' : 'badge-warning' ?>">
         <?= $copyCount > 0 ? h($copyCount) . ' physical ' . ($copyCount === 1 ? 'copy' : 'copies') : 'No physical copies listed' ?>
     </span>
@@ -95,7 +95,7 @@ $copyCount = count($copies);
                 <h3>Subjects</h3>
                 <ul class="tags" aria-label="Subjects">
                     <?php foreach ($tags as $tag): ?>
-                        <li><a href="<?= h(url('index.php', ['tag' => $tag['id']])) ?>"><?= h($tag['name']) ?></a></li>
+                        <li><a href="<?= h(url('catalog.php', ['tag' => $tag['id']])) ?>"><?= h($tag['name']) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>

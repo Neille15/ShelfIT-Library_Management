@@ -12,39 +12,11 @@ if ($filters['tag'] !== null) $activeDropdownFilters++;
 
 $hasActiveFilters = $filters['q'] !== '' || $activeDropdownFilters > 0;
 
-$studyTagsMap = [];
-$studyCopiesMap = [];
-if ($studies && function_exists('query')) {
-    $studyIds = array_values(array_unique(array_map(static fn (array $row): int => (int) $row['id'], $studies)));
-    $placeholders = implode(', ', array_fill(0, count($studyIds), '?'));
-
-    $tagRows = query(
-        "SELECT st.study_id, t.id, t.name
-         FROM study_tags st
-         JOIN tags t ON t.id = st.tag_id
-         WHERE st.study_id IN ($placeholders)
-         ORDER BY t.name",
-        $studyIds
-    )->fetchAll();
-    foreach ($tagRows as $tagRow) {
-        $studyTagsMap[(int) $tagRow['study_id']][] = $tagRow;
-    }
-
-    $copyRows = query(
-        "SELECT cp.study_id,
-                COUNT(*) AS copy_count,
-                SUM(cp.shelf_id IS NOT NULL) AS located_count,
-                MIN(sh.label) AS sample_shelf
-         FROM copies cp
-         LEFT JOIN shelves sh ON sh.id = cp.shelf_id
-         WHERE cp.study_id IN ($placeholders)
-         GROUP BY cp.study_id",
-        $studyIds
-    )->fetchAll();
-    foreach ($copyRows as $copyRow) {
-        $studyCopiesMap[(int) $copyRow['study_id']] = $copyRow;
-    }
+if (!isset($studyTagsMap, $studyCopiesMap) && function_exists('studyCardMeta')) {
+    [$studyTagsMap, $studyCopiesMap] = studyCardMeta($studies);
 }
+$studyTagsMap ??= [];
+$studyCopiesMap ??= [];
 ?>
 <section class="hero catalog-hero">
     <div class="catalog-intro">
@@ -66,7 +38,7 @@ if ($studies && function_exists('query')) {
         </svg>
     </div>
 
-    <form method="get" action="index.php" class="stack catalog-search" data-catalog-filters>
+    <form method="get" action="catalog.php" class="stack catalog-search" data-catalog-filters>
         <div class="spotlight-field">
             <label class="sr-only" for="search">Search the catalog by title, author, adviser, ISBN, or subject</label>
             <div class="spotlight-bar">
@@ -131,7 +103,7 @@ if ($studies && function_exists('query')) {
                     </label>
                 <?php endforeach; ?>
                 <?php if ($hasActiveFilters): ?>
-                    <a class="btn btn-subtle btn-sm filter-reset" href="index.php" data-clear-search>Reset</a>
+                    <a class="btn btn-subtle btn-sm filter-reset" href="catalog.php" data-clear-search>Reset</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -156,7 +128,7 @@ if ($studies && function_exists('query')) {
             </div>
             <h3>No matching titles found</h3>
             <p class="muted">Try broadening your keywords or resetting one of the active collection filters.</p>
-            <a class="btn btn-primary btn-sm" href="index.php" data-clear-search>Clear search and filters</a>
+            <a class="btn btn-primary btn-sm" href="catalog.php" data-clear-search>Clear search and filters</a>
         </div>
     <?php else: ?>
         <ul class="study-grid">
@@ -206,7 +178,7 @@ if ($studies && function_exists('query')) {
                         <?php if ($itemTags): ?>
                             <div class="study-card-tags" aria-label="Subjects">
                                 <?php foreach (array_slice($itemTags, 0, 3) as $tag): ?>
-                                    <a class="badge" href="<?= h(url('index.php', ['tag' => $tag['id']])) ?>"><?= h($tag['name']) ?></a>
+                                    <a class="badge" href="<?= h(url('catalog.php', ['tag' => $tag['id']])) ?>"><?= h($tag['name']) ?></a>
                                 <?php endforeach; ?>
                                 <?php if (count($itemTags) > 3): ?>
                                     <span class="badge">+<?= count($itemTags) - 3 ?></span>
@@ -237,11 +209,11 @@ if ($studies && function_exists('query')) {
     <?php if ($pages > 1): ?>
         <nav class="pagination" aria-label="Catalog pages">
             <?php if ($filters['page'] > 1): ?>
-                <a class="btn btn-subtle btn-sm" rel="prev" href="<?= h(url('index.php', [...$filters, 'page' => $filters['page'] - 1])) ?>">← Previous</a>
+                <a class="btn btn-subtle btn-sm" rel="prev" href="<?= h(url('catalog.php', [...$filters, 'page' => $filters['page'] - 1])) ?>">← Previous</a>
             <?php endif; ?>
             <span class="muted">Page <?= h($filters['page']) ?> of <?= h($pages) ?></span>
             <?php if ($filters['page'] < $pages): ?>
-                <a class="btn btn-subtle btn-sm" rel="next" href="<?= h(url('index.php', [...$filters, 'page' => $filters['page'] + 1])) ?>">Next →</a>
+                <a class="btn btn-subtle btn-sm" rel="next" href="<?= h(url('catalog.php', [...$filters, 'page' => $filters['page'] + 1])) ?>">Next →</a>
             <?php endif; ?>
         </nav>
     <?php endif; ?>

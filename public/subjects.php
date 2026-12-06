@@ -8,6 +8,6 @@ pageStart('Browse subjects');
 ?>
 <section class="hero"><h1>Browse subjects</h1><p>Explore the library by topic.</p></section>
 <ul class="subject-grid">
-<?php foreach ($tags as $tag): ?><li class="panel"><a href="index.php?tag=<?= h($tag['id']) ?>"><strong><?= h($tag['name']) ?></strong><span><?= h($tag['item_count']) ?> titles</span></a></li><?php endforeach; ?>
+<?php foreach ($tags as $tag): ?><li class="panel"><a href="catalog.php?tag=<?= h($tag['id']) ?>"><strong><?= h($tag['name']) ?></strong><span><?= h($tag['item_count']) ?> titles</span></a></li><?php endforeach; ?>
 </ul>
 <?php pageEnd(); ?>

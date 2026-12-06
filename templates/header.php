@@ -35,12 +35,13 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
 <?php if (!$isStaffShell): ?>
     <header class="site-header">
         <div class="shell site-bar">
-            <a class="brand" href="<?= h($base) ?>index.php">
+            <a class="brand" href="<?= h($base ?: './') ?>">
                 <span class="brand-mark" aria-hidden="true">📚</span>
                 <span><strong>ShelfIT</strong><small>PLV CEIT Library</small></span>
             </a>
             <nav aria-label="Main navigation">
-                <a class="header-nav-link" href="<?= h($base) ?>index.php" <?= !$staff && in_array($currentScript, ['index.php', 'study.php', ''], true) ? 'aria-current="page"' : '' ?>>Catalog</a>
+                <a class="header-nav-link" href="<?= h($base ?: './') ?>" <?= !$staff && in_array($currentScript, ['index.php', ''], true) ? 'aria-current="page"' : '' ?>>Home</a>
+                <a class="header-nav-link" href="<?= h($base) ?>catalog.php" <?= !$staff && in_array($currentScript, ['catalog.php', 'study.php'], true) ? 'aria-current="page"' : '' ?>>Catalog</a>
                 <a class="header-nav-link" href="<?= h($base) ?>subjects.php" <?= $currentScript === 'subjects.php' ? 'aria-current="page"' : '' ?>>Subjects</a>
                 <a class="header-nav-link" href="<?= h($base) ?>saved.php" <?= $currentScript === 'saved.php' ? 'aria-current="page"' : '' ?>>Saved</a>
                 <?php if ($account !== null): ?>
