@@ -94,6 +94,16 @@ $navItems = [
         </nav>
 
         <div class="staff-sidebar-footer">
+            <button
+                type="button"
+                class="btn btn-subtle btn-sm theme-toggle"
+                data-theme-toggle
+                aria-label="Toggle theme"
+                aria-pressed="false">
+                <span class="theme-icon-sun" aria-hidden="true">☀️</span>
+                <span class="theme-icon-moon" aria-hidden="true">🌙</span>
+                <span data-theme-label>Dark mode</span>
+            </button>
             <a class="btn btn-subtle btn-sm" href="../index.php">
                 <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.75 5.25 7 10l4.75 4.75M7.5 10h8.75"/></svg>
                 <span>Public Catalog</span>

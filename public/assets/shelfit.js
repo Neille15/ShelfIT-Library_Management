@@ -1,5 +1,40 @@
 'use strict';
 
+/* ==========================================================================
+   Theme Switcher (Default Light Mode + localStorage Persistence)
+   ========================================================================== */
+
+const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+if (themeButtons.length > 0) {
+    const syncThemeButtons = (theme) => {
+        const isDark = theme === 'dark';
+        for (const btn of themeButtons) {
+            btn.setAttribute('aria-pressed', String(isDark));
+            btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            const label = btn.querySelector('[data-theme-label]');
+            if (label) label.textContent = isDark ? 'Light mode' : 'Dark mode';
+        }
+    };
+
+    const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    syncThemeButtons(currentTheme);
+
+    for (const btn of themeButtons) {
+        btn.addEventListener('click', () => {
+            const active = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const nextTheme = active === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            try {
+                localStorage.setItem('shelfit_theme', nextTheme);
+            } catch (error) {
+                // Ignore storage errors in restricted browsing modes.
+            }
+            syncThemeButtons(nextTheme);
+        });
+    }
+}
+
 for (const dropdown of document.querySelectorAll('[data-account-dropdown]')) {
     document.addEventListener('click', (event) => {
         if (!dropdown.contains(event.target)) dropdown.open = false;

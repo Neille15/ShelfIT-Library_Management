@@ -1,16 +1,3 @@
-<<<<<<< HEAD
-    <!doctype html>
-    <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title><?= h($title) ?> | ShelfIT</title>
-        <link rel="stylesheet" href="<?= h($base) ?>assets/shelfit.css?v=<?= h($cssVersion) ?>">
-        <script defer src="<?= h($base) ?>assets/shelfit.js?v=<?= h($jsVersion) ?>"></script>
-    </head>
-    <body<?= $bodyClass !== '' ? ' class="' . h($bodyClass) . '"' : '' ?>>
-    <a class="skip-link" href="#main">Skip to content</a>
-=======
 <?php
 declare(strict_types=1);
 
@@ -30,13 +17,22 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?> | ShelfIT</title>
+    <script>
+        (function () {
+            var savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem('shelfit_theme');
+            } catch (e) {}
+            var theme = (savedTheme === 'dark' || savedTheme === 'light') ? savedTheme : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <link rel="stylesheet" href="<?= h($base) ?>assets/shelfit.css?v=<?= h($cssVersion) ?>">
     <script defer src="<?= h($base) ?>assets/shelfit.js?v=<?= h($jsVersion) ?>"></script>
 </head>
 <body<?= $isStaffShell ? ' class="staff-layout"' : '' ?>>
 <a class="skip-link" href="#main">Skip to content</a>
 <?php if (!$isStaffShell): ?>
->>>>>>> 3e7f9ad (feat(ui): implement HIG design system tokens, glass header, and staff sidebar shell (Phase 1))
     <header class="site-header">
         <div class="shell site-bar">
             <a class="brand" href="<?= h($base) ?>index.php">
@@ -44,18 +40,12 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
                 <span><strong>ShelfIT</strong><small>PLV CEIT Library</small></span>
             </a>
             <nav aria-label="Main navigation">
-<<<<<<< HEAD
-                <a href="<?= h($base) ?>index.php" <?= !$staff && $currentPage === 'index.php' ? 'aria-current="page"' : '' ?>>Catalog</a>
-                <a href="<?= h($base) ?>subjects.php" <?= $currentPage === 'subjects.php' ? 'aria-current="page"' : '' ?>>Subjects</a>
-                <a href="<?= h($base) ?>shelf-finder.php" <?= $currentPage === 'shelf-finder.php' ? 'aria-current="page"' : '' ?>>Shelf Finder</a>
-=======
                 <a class="header-nav-link" href="<?= h($base) ?>index.php" <?= !$staff && in_array($currentScript, ['index.php', 'study.php', ''], true) ? 'aria-current="page"' : '' ?>>Catalog</a>
                 <a class="header-nav-link" href="<?= h($base) ?>subjects.php" <?= $currentScript === 'subjects.php' ? 'aria-current="page"' : '' ?>>Subjects</a>
                 <a class="header-nav-link" href="<?= h($base) ?>saved.php" <?= $currentScript === 'saved.php' ? 'aria-current="page"' : '' ?>>Saved</a>
->>>>>>> 3e7f9ad (feat(ui): implement HIG design system tokens, glass header, and staff sidebar shell (Phase 1))
                 <?php if ($account !== null): ?>
                     <details class="account-dropdown" data-account-dropdown>
-                        <summary>Staff</summary>
+                        <summary>Staff <span aria-hidden="true">▾</span></summary>
                         <div class="account-dropdown-panel">
                             <a href="<?= h($base) ?>staff/index.php?view=dashboard">Overview</a>
                             <a href="<?= h($base) ?>staff/index.php?view=account" <?= input($_GET, 'view') === 'account' ? 'aria-current="page"' : '' ?>>Your account</a>
@@ -65,10 +55,6 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
                             </form>
                         </div>
                     </details>
-<<<<<<< HEAD
-                <?php endif; ?>
-                <?php if ($account === null): ?><a href="<?= h($base) ?>staff/index.php" <?= $staff ? 'aria-current="page"' : '' ?>>Staff</a><?php endif; ?>
-=======
                 <?php elseif ($student !== null): ?>
                     <details class="account-dropdown" data-account-dropdown>
                         <summary><?= h($student['display_name']) ?> <span aria-hidden="true">▾</span></summary>
@@ -86,7 +72,16 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
                 <?php if ($account === null): ?>
                     <a class="btn btn-subtle btn-sm" href="<?= h($base) ?>staff/index.php" <?= $staff ? 'aria-current="page"' : '' ?>>Staff Portal</a>
                 <?php endif; ?>
->>>>>>> 3e7f9ad (feat(ui): implement HIG design system tokens, glass header, and staff sidebar shell (Phase 1))
+                <button
+                    type="button"
+                    class="btn btn-subtle btn-sm theme-toggle"
+                    data-theme-toggle
+                    aria-label="Toggle theme"
+                    aria-pressed="false"
+                    title="Switch color theme">
+                    <span class="theme-icon-sun" aria-hidden="true">☀️</span>
+                    <span class="theme-icon-moon" aria-hidden="true">🌙</span>
+                </button>
             </nav>
         </div>
     </header>
