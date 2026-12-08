@@ -20,9 +20,10 @@ $authStaffHref = $authStaffHref ?? $authBase . 'account.php?role=staff';
 $authForgotHref = $authForgotHref ?? $authBase . 'staff/forgot.php';
 $authStaffToken = $authStaffToken ?? '';
 $authHomeHref = $authBase !== '' ? $authBase : './';
+$authUnified = (bool) ($authUnified ?? false);
 
 $isStaff = $authRole === 'staff';
-$pageTitle = $isStaff ? 'Staff sign in' : ($authRegister ? 'Create student account' : 'Student sign in');
+$pageTitle = $authUnified ? 'Sign in' : ($isStaff ? 'Staff sign in' : ($authRegister ? 'Create student account' : 'Student sign in'));
 
 $asideCopy = $isStaff
     ? [
@@ -90,7 +91,7 @@ pageStart($pageTitle, $authBase, $isStaff);
         </aside>
 
         <div class="auth-main">
-            <nav class="auth-switch" aria-label="Choose account type">
+            <?php if (!$authUnified): ?><nav class="auth-switch" aria-label="Choose account type">
                 <a class="auth-switch-link" href="<?= h($authStudentHref) ?>" <?= !$isStaff ? 'aria-current="page"' : '' ?>>
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 10.25a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Zm-5.5 6a5.5 5.5 0 0 1 11 0"/>
@@ -104,14 +105,14 @@ pageStart($pageTitle, $authBase, $isStaff);
                     </svg>
                     <span>Staff</span>
                 </a>
-            </nav>
+            </nav><?php endif; ?>
 
             <header class="auth-form-heading">
-                <span class="badge <?= $isStaff ? 'badge-success' : 'badge-info' ?>">
-                    <?= $isStaff ? 'Staff access' : ($authRegister ? 'New reader' : 'Reader account') ?>
+                <span class="badge <?= $authUnified ? 'badge-success' : ($isStaff ? 'badge-success' : 'badge-info') ?>">
+                    <?= $authUnified ? 'Library access' : ($isStaff ? 'Staff access' : ($authRegister ? 'New reader' : 'Reader account')) ?>
                 </span>
-                <h2><?= h($formHeading) ?></h2>
-                <p><?= h($formText) ?></p>
+                <h2><?= $authUnified ? 'Sign in to ShelfIT' : h($formHeading) ?></h2>
+                <p><?= $authUnified ? 'Use your reader email or staff username with your password.' : h($formText) ?></p>
             </header>
 
             <?php if ($authNotice !== ''): ?>
@@ -121,7 +122,27 @@ pageStart($pageTitle, $authBase, $isStaff);
                 <p class="error" role="alert"><?= h($authError) ?></p>
             <?php endif; ?>
 
-            <?php if ($isStaff): ?>
+            <?php if ($authUnified): ?>
+                <form method="post" action="account.php" class="auth-form stack" data-validate>
+                    <input type="hidden" name="csrf" value="<?= h($authStaffToken) ?>">
+                    <label>
+                        Email or username
+                        <input name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254"
+                            value="<?= h(input($_POST, 'identifier')) ?>" required>
+                    </label>
+                    <div class="stack password-control">
+                        <label for="auth-unified-password">Password</label>
+                        <div class="password-field">
+                            <input id="auth-unified-password" type="password" name="password" autocomplete="current-password" required>
+                            <button type="button" class="btn btn-subtle btn-sm" data-password-toggle="auth-unified-password" aria-controls="auth-unified-password" aria-label="Show password" aria-pressed="false" hidden>Show</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary auth-submit" type="submit">Sign in</button>
+                </form>
+                <div class="auth-inline-links">
+                    <a href="<?= h($authForgotHref) ?>">Forgot staff password?</a>
+                </div>
+            <?php elseif ($isStaff): ?>
                 <form method="post" action="<?= h($authStaffAction) ?>" class="auth-form stack" data-validate>
                     <input type="hidden" name="csrf" value="<?= h($authStaffToken) ?>">
                     <input type="hidden" name="action" value="login">

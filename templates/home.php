@@ -18,7 +18,7 @@ $landingStats ??= ['titles' => 0, 'located_copies' => 0, 'subjects' => 0];
             </p>
             <div class="landing-hero-actions">
                 <a class="btn btn-primary landing-cta" href="catalog.php">Explore Catalog →</a>
-                <a class="btn btn-subtle landing-cta" href="account.php?role=staff">Staff Portal</a>
+                <a class="btn btn-subtle landing-cta" href="account.php">Sign in</a>
             </div>
             <dl class="landing-hero-stats" aria-label="Collection summary">
                 <div>

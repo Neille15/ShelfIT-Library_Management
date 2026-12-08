@@ -50,7 +50,7 @@ Listen 127.0.0.1:8085
 </VirtualHost>
 ```
 
-Check the configuration with `sudo /opt/lampp/bin/apachectl -t`, then restart Apache. Open [ShelfIT](http://127.0.0.1:8085/) and choose the **Staff** tab on the sign-in page. Keep the pilot on localhost. Use HTTPS and restrict administrative tools before making the site accessible across the campus network.
+Check the configuration with `sudo /opt/lampp/bin/apachectl -t`, then restart Apache. Open [ShelfIT](http://127.0.0.1:8085/) and use the single **Sign in** form. Enter a reader email for a reader account or a staff username for staff access. Keep the pilot on localhost. Use HTTPS and restrict administrative tools before making the site accessible across the campus network.
 
 Staff can change their own username or password under **Staff workspace → Account & Security** by entering their current password. Changing the password signs the account out of its other sessions.
 
@@ -160,7 +160,7 @@ Check the configuration in PowerShell:
 & "C:\xampp\apache\bin\httpd.exe" -t
 ```
 
-After `Syntax OK`, stop and start Apache in the XAMPP Control Panel. Open [ShelfIT](http://localhost:8085/) and choose the **Staff** tab on the sign-in page. No Windows hosts-file edit is needed. The ShelfIT listener is restricted to this computer; this does not change the listeners for other XAMPP sites.
+After `Syntax OK`, stop and start Apache in the XAMPP Control Panel. Open [ShelfIT](http://localhost:8085/) and use the single **Sign in** form. Enter a reader email for a reader account or a staff username for staff access. No Windows hosts-file edit is needed. The ShelfIT listener is restricted to this computer; this does not change the listeners for other XAMPP sites.
 
 ### 6. Verify the setup and recovery
 

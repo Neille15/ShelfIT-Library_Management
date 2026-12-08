@@ -37,12 +37,12 @@ $footerAccountLabel = $footerIsStaff
                 <div class="footer-col">
                     <h2 class="footer-heading">Your account</h2>
                     <ul class="footer-links">
-                        <li><a href="<?= h($footerBase) ?>saved.php">Saved books</a></li>
+                        <li><a href="<?= h($footerBase) ?>shelf-finder.php">Shelf Finder</a></li>
                         <li><a href="<?= h($footerAccountHref) ?>"><?= h($footerAccountLabel) ?></a></li>
                         <?php if ($footerIsStaffShell): ?>
                             <li><a href="<?= h($footerBase) ?>staff/index.php">Workspace overview</a></li>
                         <?php else: ?>
-                            <li><a href="<?= h($footerBase) ?>account.php?role=staff">Staff portal</a></li>
+                            <li><a href="<?= h($footerBase) ?>account.php">Sign in</a></li>
                         <?php endif; ?>
                     </ul>
                 </div>

@@ -47,7 +47,7 @@ $copyCount = count($copies);
                 </button>
             </form>
         <?php else: ?>
-            <div><a class="btn btn-subtle btn-sm" href="account.php">Sign in to save</a></div>
+            <div><a class="btn btn-subtle btn-sm" href="account.php">Reader sign in to save</a></div>
         <?php endif; ?>
     </div>
 </section>

@@ -43,7 +43,7 @@ if (!$isStaffShell && !$staff && session_status() === PHP_SESSION_ACTIVE) {
                 <a class="header-nav-link" href="<?= h($base ?: './') ?>" <?= !$staff && in_array($currentScript, ['index.php', ''], true) ? 'aria-current="page"' : '' ?>>Home</a>
                 <a class="header-nav-link" href="<?= h($base) ?>catalog.php" <?= !$staff && in_array($currentScript, ['catalog.php', 'study.php'], true) ? 'aria-current="page"' : '' ?>>Catalog</a>
                 <a class="header-nav-link" href="<?= h($base) ?>subjects.php" <?= $currentScript === 'subjects.php' ? 'aria-current="page"' : '' ?>>Subjects</a>
-                <a class="header-nav-link" href="<?= h($base) ?>saved.php" <?= $currentScript === 'saved.php' ? 'aria-current="page"' : '' ?>>Saved</a>
+                <a class="header-nav-link" href="<?= h($base) ?>shelf-finder.php" <?= $currentScript === 'shelf-finder.php' ? 'aria-current="page"' : '' ?>>Shelf Finder</a>
                 <?php if ($account !== null): ?>
                     <details class="account-dropdown" data-account-dropdown>
                         <summary>Staff <span aria-hidden="true">▾</span></summary>

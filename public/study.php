@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../app/catalog.php';
 
+$student = studentSession();
+
 $studyId = id($_GET['id'] ?? null);
 $study = findStudy($studyId);
 if (!$study) {
@@ -29,5 +31,6 @@ $copyPickerParams = $fromFinder ? [
     'finder_page' => $finderParams['page'],
 ] : $filters;
 $layout = locations();
+$saved = $student ? in_array($studyId, savedStudyIds((int) $student['id']), true) : false;
 
 require __DIR__ . '/../templates/study.php';

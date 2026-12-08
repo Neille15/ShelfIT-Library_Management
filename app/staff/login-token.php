@@ -14,7 +14,12 @@ function staffSignInCookiePath(): string
 {
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/');
     $directory = rtrim(dirname($script), '/');
-    if ($directory === '' || !str_ends_with($directory, '/staff')) {
+    // The unified public login posts back to /account.php, so its token must
+    // be sent to the site root. The standalone staff pages keep /staff/ scope.
+    if ($directory === '') {
+        return '/';
+    }
+    if (!str_ends_with($directory, '/staff')) {
         $directory .= '/staff';
     }
     return rtrim($directory, '/') . '/';

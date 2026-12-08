@@ -6,13 +6,17 @@ function startStaffSession(): void
     header('Cache-Control: no-store');
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
-    session_name('shelfit_staff');
+    // The v2 name avoids collisions with older path-scoped staff cookies.
+    session_name('shelfit_staff_v2');
     session_set_cookie_params([
-        'path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/',
+        // Staff authentication starts on the public login page and continues
+        // in /staff/, so the same session cookie must cover both paths.
+        'path' => '/',
         'httponly' => true,
         'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'samesite' => 'Lax',
     ]);
+    session_id(is_string($_COOKIE['shelfit_staff_v2'] ?? null) ? $_COOKIE['shelfit_staff_v2'] : '');
     session_start();
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
@@ -104,7 +108,7 @@ function saveStaffAccount(array $account): never
 }
 
 
-function attemptStaffLogin(): string
+function attemptStaffLogin(string $successTarget = 'index.php'): string
 {
     $username = input($_POST, 'username');
     $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -115,7 +119,7 @@ function attemptStaffLogin(): string
         $hash = $user['password_hash'] ?? '$2y$12$Xv32lcY1UK0c36JKNi3jduNiTaLJVY3Yzb1Yw8lBQXgR8aV.hO9f2';
         if (strlen($password) <= 72 && !str_contains($password, "\0") && password_verify($password, $hash) && $user) {
             signInStaff($user);
-            redirect('index.php');
+            redirect($successTarget);
         }
         $attempts = (int) ($_SESSION['failed_logins'] ?? 0) + 1;
         $_SESSION['failed_logins'] = $attempts % 5;

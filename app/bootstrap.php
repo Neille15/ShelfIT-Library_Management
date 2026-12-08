@@ -13,4 +13,5 @@ set_exception_handler(static function (Throwable $error): void {
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/student.php';
 require_once __DIR__ . '/presentation.php';

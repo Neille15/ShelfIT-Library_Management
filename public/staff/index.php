@@ -12,7 +12,9 @@ startStaffSession();
 $account = signedInStaff();
 $error = '';
 if (!$account) {
-    require __DIR__ . '/../../templates/staff/login.php';
+    // Keep one public login entry point. The unified form detects whether the
+    // credential belongs to a reader or a staff account.
+    redirect('../account.php');
     exit;
 }
 renderStaffPage($account);
